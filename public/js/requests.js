@@ -9,7 +9,7 @@ const currentUserID = sessionStorage.getItem("userID");
 const currentUserName = sessionStorage.getItem("Name");
 const currentTitle = sessionStorage.getItem("Title");
 
-async function loadUserRequests() {
+export async function loadUserRequests() {
 
     const weekdays = [
         "Sunday",
@@ -510,6 +510,8 @@ container.addEventListener("click", async function(event) {
 
             button.disabled = true;
             button.textContent = "Requested";
+
+            loadUserRequests();
 
         } catch (error) {
 

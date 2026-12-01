@@ -1,4 +1,4 @@
-.requests {
+.requests, .openShifts {
     width: 400px;
     /* height: 400px; */
     height: auto;
@@ -12,8 +12,8 @@
     box-shadow: 0 3px 12px rgba(0, 0, 0, 0.5);
 }
 
-.requests h5{
-    border-bottom: 1px solid rgb(64, 69, 70);
+.requests h5, .openShifts h5 {
+    /* border-bottom: 1px solid rgb(64, 69, 70); */
     padding-bottom: 10px;
     display: flex;
     flex-direction: row;
@@ -108,6 +108,11 @@
 #saveScheduleBtn, 
 #GenerateButton,
 #showCompose,
+#generateScheduleBtn,
+#cancelPendingBtn, 
+#startAutoScheduleBtn,
+#cancelAutoScheduleBtn,
+#postShiftButton,
 .btn.btn-primary,
 .btn.btn-success.me-2,
 .btn.btn-secondary,
@@ -133,6 +138,11 @@
 #saveScheduleBtn:hover,
 #GenerateButton:hover,
 #showCompose:hover,
+#generateScheduleBtn:hover, 
+#cancelPendingBtn:hover, 
+#startAutoScheduleBtn:hover,
+#cancelAutoScheduleBtn:hover,
+#postShiftButton:hover,
 .btn.btn-primary:hover,
 .btn.btn-success.me-2:hover,
 .btn.btn-secondary:hover,
@@ -141,8 +151,8 @@
     color: white; 
 }
 
-#reqTimeOffForm input,
-#reqTimeOffForm select {
+#reqTimeOffForm input, #openShiftsbtn input,
+#reqTimeOffForm select, #openShiftsbtn select {
     width: 100%;
     max-width: 300px;
     padding: 5px 8px;
@@ -156,13 +166,13 @@
     transition: border-color 0.2s, box-shadow 0.2s;
 }
 
-#reqTimeOffForm input:focus,
-#reqTimeOffForm select:focus {
+#reqTimeOffForm input:focus, #openShiftsbtn input:focus, 
+#reqTimeOffForm select:focus, #openShiftsbtn input:focus{
     border-color: #2196F3;
     box-shadow: 0 0 4px rgba(33, 150, 243, 0.3);
 }
 
-#reqTimeOffForm label {
+#reqTimeOffForm label, #openShiftsbtn label{
     display: block;
     font-size: 14px;
     font-weight: 600;
@@ -171,13 +181,13 @@
     color: #444;
 }
 
-#reqTimeOffForm .row {
+#reqTimeOffForm .row, #openShiftsbtn .row {
     display: flex;
     gap: 15px;
     flex-wrap: wrap;
 }
 
-#reqTimeOffForm .row > div {
+#reqTimeOffForm .row > div, #openShiftsbtn .row > div {
     display: flex;
     flex-direction: column;
     flex: 1;
@@ -286,6 +296,8 @@
 .assignment-switch input:focus-visible + .assignment-slider {
     outline: 2px solid #2196F3;
     outline-offset: 3px;
+}
+
 #leaveTypeSelect{
     padding-bottom: 10px;
 }

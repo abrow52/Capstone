@@ -148,8 +148,8 @@
           </div>
           <!-- Schedule creation controls -->
           <div id="scheduleModeControls" style="display:none;">
-              <h5>Creating Schedule <button type="button" id = "GenerateButton"> Generate Schedule</button></h5>              <p>Select a shift on the calendar to begin assigning employees.</p>
-              <h5>Creating Schedule <button type="button" id="generateScheduleBtn"> Generate Schedule</button></h5> 
+              <!-- <h5>Creating Schedule <button type="button" id = "GenerateButton"> Generate Schedule</button></h5>              <p>Select a shift on the calendar to begin assigning employees.</p> -->
+              <h5>Creating Schedule <button type="button" id= "generateScheduleBtn"> Generate Schedule</button></h5> 
               <div id="autoSchedulePanel" style="display:none;">
                 <hr>
                 <h5>Generate Automatic Schedule</h5>
@@ -157,6 +157,7 @@
                     Before generating the schedule, please review and resolve
                     any pending employee requests.
                 </p>
+                <div class="shiftDates">
                 <div>
                     <label for="autoScheduleStart">Start Date:</label>
                     <input type="date" id="autoScheduleStart" required>
@@ -164,6 +165,7 @@
                 <div>
                     <label for="autoScheduleEnd">End Date:</label>
                     <input type="date" id="autoScheduleEnd" required>
+                </div>
                 </div>
                 <hr>
                 <h6>Existing Assignments</h6>
@@ -268,7 +270,7 @@
                       <input type="time" id="endTime" name="endTime" required="">
                   </div>
                   </div>
-                  <div class="shiftDates">
+                  <div class="shiftDates" id = "shiftDates">
                     <div>
                       <label for="shiftStartDate">Start Date:</label>
                       <input type="date" id="shiftStartDate" required>
