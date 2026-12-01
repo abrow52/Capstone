@@ -332,6 +332,7 @@ export async function ManagerloadShiftRequests() {
                     await deleteDoc(doc(db, "Requests", requestDoc.id));
 
                     alert("Request denied. Shift is available again!");
+                    loadUserRequests();
                     ManagerloadShiftRequests();
 
                 } else if (request.reqType === "dropShift") {
