@@ -345,15 +345,17 @@ if (openShiftsForm) {
         const startTime = openShiftsForm.querySelector("#startTime").value;
         const endTime = openShiftsForm.querySelector("#endTime").value;
         const startDate = openShiftsForm.querySelector("#shiftStartDate").value;
+        const endDate = openShiftsForm.querySelector("#shiftEndDate").value;
         const shiftType = openShiftsForm.querySelector("#shiftType").value;
-
+        
         // Validate required fields
         if (!shiftType || !startTime || !endTime || !startDate) {
             console.log("Missing required fields:", {
                 shiftType,
                 startTime,
                 endTime,
-                startDate
+                startDate,
+                endDate
             });
 
             alert("Please complete all required shift fields.");
@@ -377,6 +379,7 @@ if (openShiftsForm) {
         // Format date for OpenShifts
         const [year, month, day] = startDate.split("-");
         const formattedStartDate = `${month}/${day}/${year}`;
+        const formattedEndDate =`${month}/${day}/${year}`;
 
         try {
 
@@ -385,7 +388,8 @@ if (openShiftsForm) {
                 collection(db, "shifts"),
                 where("ShiftTime.StartTime", "==", startTime),
                 where("ShiftTime.EndTime", "==", endTime),
-                where("ShiftDate.StartDate", "==", startDate)
+                where("ShiftDate.StartDate", "==", startDate),
+                where("ShiftDate.EndDate", "==", endDate)
             );
 
             const shiftsSnapshot = await getDocs(shiftsQuery);
@@ -433,7 +437,7 @@ if (openShiftsForm) {
                         },
                         ShiftDate: {
                             StartDate: startDate,
-                            EndDate: null
+                            EndDate: endDate
                         }
                     });
 
