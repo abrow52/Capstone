@@ -39,13 +39,11 @@ async function loadUserRequests() {
     deniedDiv.innerHTML = "";
 
     try {
-        // will need to change for manager view so they can see other employees 
-
         if(currentTitle === "Manager") {
             await ManagerloadShiftRequests();
 
         } else if(currentTitle === "Associate") {
-                 const requestsQuery = query(
+            const requestsQuery = query(
             collection(db, "Requests"),
             where("UserID", "==", currentUserID)
         );
@@ -57,8 +55,29 @@ async function loadUserRequests() {
             return;
         }
 
-        snapshot.forEach((requestDoc) => {
+        // snapshot.forEach((requestDoc) => {
+        //     const request = requestDoc.data();
+        let approvedCount = 0;
+        let deniedCount = 0;
+
+        const sortedRequests = [...snapshot.docs].sort((a, b) => {
+            const aTime = a.data().submittedAt?.toMillis() ?? 0;
+            const bTime = b.data().submittedAt?.toMillis() ?? 0;
+            return bTime - aTime; // newest first
+        });
+
+        sortedRequests.forEach((requestDoc) => {
             const request = requestDoc.data();
+
+            // Keep every Pending request, but only the 3 newest Approved
+            // and 3 newest Denied requests.
+            if (request.Status === "Approved") {
+                if (approvedCount >= 3) return;
+                approvedCount++;
+            } else if (request.Status === "Denied") {
+                if (deniedCount >= 3) return;
+                deniedCount++;
+            }
 
             const requestCard = document.createElement("div");
             requestCard.classList.add("request-card");
@@ -416,6 +435,7 @@ async function loadEmployeeShifts() {
     }
 }
 
+//add check to only display shifts that are already requested to be dropped
 function displayEmployeeShifts() {
     assignedShiftsDiv.innerHTML = "";
 

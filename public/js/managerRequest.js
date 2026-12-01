@@ -30,16 +30,28 @@ export async function ManagerloadShiftRequests() {
     deniedDiv.innerHTML = "";
 
     const snapshot = await getDocs(collection(db, "Requests"));
-
-    // const container = document.getElementById("requestList");
-
-    // container.innerHTML = "";
-
     const template = document.getElementById("requestTemplate");
 
-    for (const requestDoc of snapshot.docs) {
+    //sorting requests based on submission time
+    const sortedRequests = [...snapshot.docs].sort((a, b) => {
+        const aTime = a.data().submittedAt?.toMillis() ?? 0;
+        const bTime = b.data().submittedAt?.toMillis() ?? 0;
+        return bTime - aTime;
+    });
 
+    let approvedCount = 0;
+    let deniedCount = 0;
+
+    for (const requestDoc of sortedRequests) {
         const request = requestDoc.data();
+
+        if (request.Status === "Approved") {
+            if (approvedCount >= 3) continue;
+            approvedCount++;
+        } else if (request.Status === "Denied") {
+            if (deniedCount >= 3) continue;
+            deniedCount++;
+        }
 
         const card = template.content.cloneNode(true);
 
@@ -140,6 +152,7 @@ export async function ManagerloadShiftRequests() {
             try {
                 //different functionality for the kind of request 
                 if (request.reqType === "pickupShift") {
+                    
                     //if it gets approved, this adds it to the schedule
                     const associateRef = doc(db, "userInfo", request.UserID);
 
@@ -198,18 +211,64 @@ export async function ManagerloadShiftRequests() {
                     ManagerloadShiftRequests();
 
                 } else if (request.reqType === "dropShift") {
-                    ///if its a drop shift request, it adds it to the openshifts db
-                    await addDoc(collection(db, "OpenShifts"), {
-                        Date: request.Date,
-                        shiftID: request.shiftID
+
+                    // Find the associate's weekly schedule
+                    const weekStart = moment(request.Date, "MM/DD/YYYY")
+                    .startOf("week")
+                    .format("YYYY-MM-DD");
+
+                    const scheduleRef = doc(db, "schedule", weekStart);
+                    const scheduleSnapshot = await getDoc(scheduleRef);
+
+                    if (!scheduleSnapshot.exists()) {
+                    alert("The weekly schedule could not be found.");
+                    return;
+                    }
+
+                    const shiftRef = typeof request.shiftID === "string"
+                    ? doc(db, "shifts", request.shiftID)
+                    : request.shiftID;
+
+                    const associateRef = doc(db, "userInfo", request.UserID);
+
+                    const dayName = moment(request.Date, "MM/DD/YYYY").format("dddd");
+                    const scheduleData = scheduleSnapshot.data().schedule || {};
+                    const daySchedule = scheduleData[dayName] || {};
+
+                    // Find the schedule matching this shift and associate
+                    const slotName = Object.keys(daySchedule).find(key => {
+                    const slot = daySchedule[key];
+
+                    return slot?.ShiftID?.path === shiftRef.path &&
+                    slot?.Associate?.path === associateRef.path;
                     });
 
-                    await updateDoc(doc(db, "Requests", requestDoc.id), {
-                        Status: "Approved"
-                    });
+                    if (!slotName) {
+                    alert("Could not find this shift assigned to the associate.");
+                    return;
+                    }
 
-                    alert("Request approved!");
-                    ManagerloadShiftRequests();
+                    const batch = writeBatch(db);
+
+                    // Remove the associate, but keep the shift slot
+                    batch.update(scheduleRef, {
+                    [`schedule.${dayName}.${slotName}.Associate`]: null
+                });
+
+                const openShiftRef = doc(collection(db, "OpenShifts"));
+                batch.set(openShiftRef, {
+                Date: request.Date,
+                shiftID: shiftRef
+                });
+
+                batch.update(doc(db, "Requests", requestDoc.id), {
+                Status: "Approved"
+                });
+
+                await batch.commit();
+
+                alert("Request approved! The shift is now available.");
+                ManagerloadShiftRequests();
 
                 } else if (request.reqType === "timeOff") {
                     //if its a time-off request, it adds it to the time-off db
