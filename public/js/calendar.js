@@ -10,6 +10,7 @@ const currentTitle = sessionStorage.getItem("Title");
 
 if(currentTitle === "Manager"){
     document.getElementById("managerLink").style.display = "block";
+    document.getElementById("postShiftButton").style.display = "block";
     // document.getElementById("requestsLink").style.display = "block";
   }
 
@@ -583,7 +584,6 @@ export async function loadCalendarEvents() {
 
   const snapshot = await getDocs(collection(db, "schedule"));
 
-  console.log("Number of schedule documents:", snapshot.size);
 
   const weekdayOffsets = {
       Sunday: 0,
@@ -798,12 +798,10 @@ if (toggleButton && !toggleButton.dataset.listenerAdded) {
 
     toggleButton.addEventListener("change", function() {
 
-        console.log("Calendar toggle changed!");
 
         if (window.scheduleCalendar) {
             window.scheduleCalendar.toggleView();
 
-            console.log("Toggle function accessed!");
         } else {
             console.error("scheduleCalendar is not defined!");
         }
@@ -828,7 +826,6 @@ export async function loadOpenShifts() {
         if (!openShift.shiftID) continue;
 
         const shiftDoc = await getDoc(openShift.shiftID);
-        console.log("Shift document ID:", openShift.shiftID.id);
 
         if (!shiftDoc.exists()) continue;
 
@@ -838,7 +835,6 @@ export async function loadOpenShifts() {
         if (!shiftTime) continue;
 
         const shiftId = shiftDoc.id;
-        console.log("Original shift ID:", shiftId);
 
         // Format the date and times
         const formattedDate = shiftDate.format("MMMM D, YYYY");
