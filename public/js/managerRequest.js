@@ -30,22 +30,34 @@ export async function ManagerloadShiftRequests() {
     deniedDiv.innerHTML = "";
 
     const snapshot = await getDocs(collection(db, "Requests"));
+const template = document.getElementById("requestTemplate");
 
-    // const container = document.getElementById("requestList");
+// Sort requests newest first using submittedAt
+const sortedRequests = [...snapshot.docs].sort((a, b) => {
+    const aTime = a.data().submittedAt?.toMillis() ?? 0;
+    const bTime = b.data().submittedAt?.toMillis() ?? 0;
+    return bTime - aTime;
+});
 
-    // container.innerHTML = "";
+let approvedCount = 0;
+let deniedCount = 0;
 
-    const template = document.getElementById("requestTemplate");
+for (const requestDoc of sortedRequests) {
+    const request = requestDoc.data();
 
-    for (const requestDoc of snapshot.docs) {
+    // Show all Pending requests, but only the 3 newest Approved
+    // and 3 newest Denied requests.
+    if (request.Status === "Approved") {
+        if (approvedCount >= 3) continue;
+        approvedCount++;
+    } else if (request.Status === "Denied") {
+        if (deniedCount >= 3) continue;
+        deniedCount++;
+    }
 
-        const request = requestDoc.data();
+        // const request = requestDoc.data();
 
         const card = template.content.cloneNode(true);
-
-        console.log("Request type:", request.reqType);
-        console.log("Request ID:", requestDoc.id);
-        console.log("Request data:", request);
 
         //different display types for the types of requests
         if (request.reqType === "timeOff") {

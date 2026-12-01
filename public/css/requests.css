@@ -80,7 +80,7 @@
     margin-bottom: 15px;
 }
 
-.requestDetails summary {
+/* .requestDetails summary {
     font-size: 24px;
     font-weight: bold;
     text-decoration: underline;
@@ -99,6 +99,33 @@
 
 .requestDetails summary::-webkit-details-marker {
     display: none;
+} */
+
+.requestDetails summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    list-style: none;
+}
+
+.requestDetails summary::-webkit-details-marker {
+    display: none;
+}
+
+.dropdownArrow {
+    width: 8px;
+    height: 8px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+    transition: transform 0.3s ease-in-out;
+    margin-right: 5px;
+}
+
+/* Rotate the arrow when the dropdown is open */
+.requestDetails[open] .dropdownArrow {
+    transform: rotate(225deg);
 }
 
 #reqFormBtn {
