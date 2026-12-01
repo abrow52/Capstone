@@ -4,7 +4,6 @@ import { db } from "./firebase.js";
 
 import {collection, getDocs, updateDoc, doc, addDoc, deleteDoc, getDoc, writeBatch} from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 import { formatTime } from "./calendar.js";
-import { loadUserRequests } from "./requests.js";
 
 //logged-in user information
 const currentUserID = sessionStorage.getItem("userID");
@@ -43,6 +42,10 @@ export async function ManagerloadShiftRequests() {
         const request = requestDoc.data();
 
         const card = template.content.cloneNode(true);
+
+        console.log("Request type:", request.reqType);
+        console.log("Request ID:", requestDoc.id);
+        console.log("Request data:", request);
 
         //different display types for the types of requests
         if (request.reqType === "timeOff") {
@@ -273,7 +276,6 @@ export async function ManagerloadShiftRequests() {
                     await deleteDoc(doc(db, "Requests", requestDoc.id));
 
                     alert("Request denied. Shift is available again!");
-                    loadUserRequests();
                     ManagerloadShiftRequests();
 
                 } else if (request.reqType === "dropShift") {

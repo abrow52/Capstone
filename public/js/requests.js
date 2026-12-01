@@ -4,14 +4,14 @@ import { db } from "./firebase.js";
 import {collection, doc, setDoc, getDocs, getDoc, where, query, addDoc, deleteDoc, writeBatch} from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 
 import { loadOpenShifts } from "./calendar.js";
-import { formatShiftTime } from "./shifts.js";
+import { formatShiftTime, timeToMinutes } from "./shifts.js";
 import { ManagerloadShiftRequests } from "./managerRequest.js";
 
 const currentUserID = sessionStorage.getItem("userID");
 const currentUserName = sessionStorage.getItem("Name");
 const currentTitle = sessionStorage.getItem("Title");
 
-export async function loadUserRequests() {
+async function loadUserRequests() {
 
     const weekdays = [
         "Sunday",
@@ -254,6 +254,34 @@ cancelTimeOffButton.addEventListener("click", () => {
     reqTimeOffForm.reset();
 });
 
+// Convert MM/DD/YYYY into a date
+function parseShiftDate(dateString) {
+    const [month, day, year] = dateString.split("/").map(Number);
+    return new Date(year, month - 1, day);
+}
+
+function isPastShift(dateString, endTime) {
+    const shiftDate = parseShiftDate(dateString);
+    const now = new Date();
+
+    if (shiftDate.toDateString() !== now.toDateString()) {
+        return shiftDate < new Date(
+            now.getFullYear(),
+            now.getMonth(),
+            now.getDate()
+        );
+    }
+
+    const shiftEndMinutes = timeToMinutes(endTime);
+
+    if (!shiftEndMinutes) return false;
+
+    const shiftEnd = new Date(shiftDate);
+    shiftEnd.setHours(shiftEndMinutes.hours, shiftEndMinutes.minutes, 0, 0);
+
+    return shiftEnd <= now;
+}
+
 async function loadEmployeeShifts() {
     const userID = sessionStorage.getItem("userID");
 
@@ -281,6 +309,31 @@ async function loadEmployeeShifts() {
         ];
 
         const employeeRef = doc(db, "userInfo", userID);
+
+        // get pending drop reqs
+        const requestsSnapshot = await getDocs(
+            query(
+                collection(db, "Requests"),
+                where("UserID", "==", userID)
+            )
+        );
+
+        //store for exclusion
+        const pendingDropShiftKeys = new Set();
+
+        requestsSnapshot.forEach((requestDoc) => {
+            const request = requestDoc.data();
+
+            if (
+                request.reqType === "dropShift" &&
+                (request.Status === "Pending" || request.Status === "Approved") &&
+                request.shiftID?.path
+            ) {
+                pendingDropShiftKeys.add(
+                    `${request.Date}_${request.shiftID.path}`
+                );
+            }
+        });
 
         for (const scheduleDoc of scheduleSnapshot.docs) {
             const scheduleData = scheduleDoc.data();
@@ -340,6 +393,20 @@ async function loadEmployeeShifts() {
             }
         }
 
+        employeeShifts = employeeShifts.filter((shift) => {
+
+            const shiftKey = `${shift.date}_${shift.shiftRef.path}`;
+
+            const alreadyPending = pendingDropShiftKeys.has(shiftKey);
+
+            const alreadyPassed = isPastShift(
+                shift.date,
+                shift.endTime
+            );
+
+            return !alreadyPending && !alreadyPassed;
+        });
+
         displayEmployeeShifts();
 
     } catch (error) {
@@ -349,7 +416,6 @@ async function loadEmployeeShifts() {
     }
 }
 
-//add check to only display shifts that are already requested to be dropped
 function displayEmployeeShifts() {
     assignedShiftsDiv.innerHTML = "";
 
@@ -513,8 +579,6 @@ container.addEventListener("click", async function(event) {
 
             button.disabled = true;
             button.textContent = "Requested";
-
-            loadUserRequests();
 
         } catch (error) {
 

@@ -11,10 +11,12 @@
     border-radius: 7px;
 }
 
+
 .shiftInfo p {
     margin: 4px 0;
     font-size: 14px;
 }
+
 
 #shiftDays {
     display: flex;
@@ -107,6 +109,38 @@
     cursor: pointer;
 }
 
+.close-info-btn {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+    color: inherit;
+    font-size: 18px;
+    cursor: pointer;
+    line-height: 1;
+}
+
+.close-info-btn:hover,
+.close-info-btn:focus,
+.close-info-btn:active {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    outline: none;
+}
+
+.shift-info-header h5 {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+}
+
 .PickUpButton:hover {
     background-color: #20536e;
+}
+
+#autoSchedulePanel{
+    border-top:none;
+    margin-top: -10px;
 }

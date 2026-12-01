@@ -1,9 +1,9 @@
 //draw different claendars and shifts
 
 import { db } from "./firebase.js";
-import {collection, getDocs, getDoc, setDoc, doc, runTransaction, addDoc, where, query} from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
+import {collection, getDocs, getDoc, setDoc, doc, runTransaction, updateDoc, writeBatch} from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 import { initializeShiftManagement, handleShiftEditSubmit } from "./shiftManagement.js";
-import { loadCalendarEvents,loadOpenShifts } from "./calendar.js";
+import { loadCalendarEvents } from "./calendar.js";
 
 let scheduleMode = false;
 let shiftMode = false;
@@ -17,8 +17,6 @@ const showCreateShiftsBtn = document.getElementById("showCreateShifts");
 const shiftsForm = document.getElementById("shiftsbtn");
 const shiftManagementPanel = document.getElementById("shiftManagementPanel");
 const createNewShiftBtn = document.getElementById("createNewShiftBtn");
-const postShiftButton = document.getElementById("postShiftButton");
-const OpenShiftsForm = document.getElementById("openShiftsbtn");
 const exitShiftManagementBtn = document.getElementById("exitShiftManagement");
 const showEmployeeAssignmentsToggle = document.getElementById("showEmployeeAssignments");
 
@@ -161,21 +159,14 @@ function closeOtherPanel(panelToKeepOpen) {
 function hideForm() {
     if (shiftsForm) {
         shiftsForm.style.display = "none";
+        document.getElementById("shiftTypeSection").style.display = "";
+        document.getElementById("shiftQuantitySection").style.display = "";
+        document.getElementById("shiftDaysSection").style.display = "";
         shiftsForm.reset();
     }
 
-     if (OpenShiftsForm) {
-        OpenShiftsForm.style.display = "none";
-        OpenShiftsForm.reset();
-    }
-
     document.getElementById("shiftType").disabled = false;
-
-    if(document.getElementById("shiftQuantity")){
-        document.getElementById("shiftQuantity").disabled = false; 
-    } else {
-        return;
-    }
+    document.getElementById("shiftQuantity").disabled = false;
 
     document.querySelectorAll('input[name="shiftDays"]').forEach(checkbox => {
         checkbox.disabled = false;
@@ -213,12 +204,9 @@ if (shiftsForm) {
         }
 
         const shiftType = document.getElementById("shiftType").value;
-        if (document.getElementById("shiftQuantity")){
-            const shiftQuantity = Number(
-                document.getElementById("shiftQuantity").value
-            );
-        }
-
+        const shiftQuantity = Number(
+            document.getElementById("shiftQuantity").value
+        );
 
         // get selected days
         const shiftDays = Array.from(
@@ -328,164 +316,6 @@ if (shiftsForm) {
             console.error("Error saving shift templates:", error);
 
             alert("Unable to save shifts. Please try again.");
-
-        }
-
-    });
-}
-
-// Save an open shift
-const openShiftsForm = document.getElementById("openShiftsbtn");
-
-if (openShiftsForm) {
-    openShiftsForm.addEventListener("submit", async (event) => {
-
-        event.preventDefault();
-
-        // Get form values
-        const startTime = openShiftsForm.querySelector("#startTime").value;
-        const endTime = openShiftsForm.querySelector("#endTime").value;
-        const startDate = openShiftsForm.querySelector("#shiftStartDate").value;
-        const endDate = openShiftsForm.querySelector("#shiftEndDate").value;
-        const shiftType = openShiftsForm.querySelector("#shiftType").value;
-        
-        // Validate required fields
-        if (!shiftType || !startTime || !endTime || !startDate) {
-            console.log("Missing required fields:", {
-                shiftType,
-                startTime,
-                endTime,
-                startDate,
-                endDate
-            });
-
-            alert("Please complete all required shift fields.");
-            return;
-        }
-
-        // Get shift codes
-        const date = new Date(`${startDate}T00:00:00`);
-        const dayName = date.toLocaleDateString("en-US", {
-            weekday: "long"
-        });
-
-        const dayCode = weekdays[dayName];
-        const shiftCode = shiftTypes[shiftType];
-
-        if (!dayCode || !shiftCode) {
-            alert("Invalid shift type or date.");
-            return;
-        }
-
-        // Format date for OpenShifts
-        const [year, month, day] = startDate.split("-");
-        const formattedStartDate = `${month}/${day}/${year}`;
-        const formattedEndDate =`${month}/${day}/${year}`;
-
-        try {
-
-            // Search for an existing shift with the same date and times
-            const shiftsQuery = query(
-                collection(db, "shifts"),
-                where("ShiftTime.StartTime", "==", startTime),
-                where("ShiftTime.EndTime", "==", endTime),
-                where("ShiftDate.StartDate", "==", startDate),
-                where("ShiftDate.EndDate", "==", endDate)
-            );
-
-            const shiftsSnapshot = await getDocs(shiftsQuery);
-
-            // Only reuse a shift with the matching weekday and shift type
-            const matchingShift = shiftsSnapshot.docs.find(shiftDoc =>
-                shiftDoc.id.startsWith(`${dayCode}:${shiftCode}:`)
-            );
-
-            let shiftRef;
-
-            if (matchingShift) {
-
-                // Reuse existing shift
-                shiftRef = matchingShift.ref;
-
-                console.log("Existing shift found:", shiftRef.id);
-
-            } else {
-
-                // No matching shift found, generate a new one using the counter
-                const counterID = `${dayCode}_${shiftCode}`;
-                const counterRef = doc(db, "shiftCounters", counterID);
-
-                shiftRef = await runTransaction(db, async (transaction) => {
-
-                    const counterSnapshot = await transaction.get(counterRef);
-
-                    const currentNumber = counterSnapshot.exists()
-                        ? counterSnapshot.data().count
-                        : 0;
-
-                    const nextNumber = currentNumber + 1;
-
-                    // Generate shift ID
-                    const shiftID = `${dayCode}:${shiftCode}:${nextNumber}`;
-
-                    const newShiftRef = doc(db, "shifts", shiftID);
-
-                    // Save new shift
-                    transaction.set(newShiftRef, {
-                        ShiftTime: {
-                            StartTime: startTime,
-                            EndTime: endTime
-                        },
-                        ShiftDate: {
-                            StartDate: startDate,
-                            EndDate: endDate
-                        }
-                    });
-
-                    // Update counter
-                    transaction.set(counterRef, {
-                        count: nextNumber
-                    });
-
-                    return newShiftRef;
-                });
-
-                console.log("New shift created:", shiftRef.id);
-            }
-
-            // Check if the shift is already posted in OpenShifts
-            const openShiftsQuery = query(
-                collection(db, "OpenShifts"),
-                where("Date", "==", formattedStartDate),
-                where("shiftID", "==", shiftRef)
-            );
-
-            const openShiftsSnapshot = await getDocs(openShiftsQuery);
-
-            if (!openShiftsSnapshot.empty) {
-                alert("This shift is already posted in Open Shifts.");
-                return;
-            }
-
-            // Add shift to OpenShifts
-            await addDoc(collection(db, "OpenShifts"), {
-                Date: formattedStartDate,
-                shiftID: shiftRef
-            });
-
-            alert("Shift posted successfully!");
-
-            openShiftsForm.reset();
-
-            hideForm();
-
-            loadOpenShifts(); 
-
-        } catch (error) {
-
-            console.error("Error posting open shift:", error);
-
-            alert("Unable to post shift. Please try again.");
 
         }
 
@@ -791,6 +621,7 @@ window.selectShiftForScheduling = async function(shiftEvent) {
     if (currentAssignment) {
         const unassignButton = document.createElement("button");
         unassignButton.type = "button";
+        unassignButton.id = "unassgnmentBtn"
         unassignButton.textContent = "Unassign Employee";
 
         unassignButton.addEventListener("click", () => {
@@ -918,7 +749,7 @@ window.selectShiftForScheduling = async function(shiftEvent) {
 };
 
 
-function timeToMinutes(time) {
+export function timeToMinutes(time) {
     if (typeof time === "number") {
       return time * 60;
     }
@@ -1560,17 +1391,6 @@ if (createNewShiftBtn) {
 
         if (shiftsForm) {
             shiftsForm.style.display = "block";
-        }
-    });
-}
-
-
-if (postShiftButton) {
-    postShiftButton.addEventListener("click", () => {
-        if (OpenShiftsForm.style.display === "none") {
-            OpenShiftsForm.style.display = "block";
-        } else {
-            hideForm();
         }
     });
 }

@@ -515,53 +515,65 @@ function buildAutoSchedulePlan(
     const plannedAssignments = [];
 
     // Check for a conflict to prevent overlapping shifts
+    // An employee can only work one shift per calendar day.
     function hasConflict(employeeID, shift) {
         const assignmentsToCheck = [
             ...fixedAssignments,
             ...plannedAssignments
         ];
 
-        return assignmentsToCheck.some(assignment => {
-            if (
-                assignment.employeeID !== employeeID ||
-                assignment.date !== shift.date
-            ) {
-                return false;
-            }
-
-            const existingShift = shiftLookup.get(assignment.shiftID);
-
-            if (!existingShift?.ShiftTime) {
-                return false;
-            }
-
-            const existingStart = timeToMinutes(
-                existingShift.ShiftTime.StartTime
-            );
-            const existingEnd = timeToMinutes(
-                existingShift.ShiftTime.EndTime
-            );
-
-            const proposedStart = timeToMinutes(shift.shiftStart);
-            const proposedEnd = timeToMinutes(shift.shiftEnd);
-
-            if (
-                !Number.isFinite(existingStart) ||
-                !Number.isFinite(existingEnd) ||
-                !Number.isFinite(proposedStart) ||
-                !Number.isFinite(proposedEnd)
-            ) {
-                return false;
-            }
-
-            return autoShiftsOverlap(
-                existingStart,
-                existingEnd,
-                proposedStart,
-                proposedEnd
-            );
-        });
+        return assignmentsToCheck.some(assignment =>
+            assignment.employeeID === employeeID &&
+            assignment.date === shift.date
+        );
     }
+    // function hasConflict(employeeID, shift) {
+    //     const assignmentsToCheck = [
+    //         ...fixedAssignments,
+    //         ...plannedAssignments
+    //     ];
+
+    //     return assignmentsToCheck.some(assignment => {
+    //         if (
+    //             assignment.employeeID !== employeeID ||
+    //             assignment.date !== shift.date
+    //         ) {
+    //             return false;
+    //         }
+
+    //         const existingShift = shiftLookup.get(assignment.shiftID);
+
+    //         if (!existingShift?.ShiftTime) {
+    //             return false;
+    //         }
+
+    //         const existingStart = timeToMinutes(
+    //             existingShift.ShiftTime.StartTime
+    //         );
+    //         const existingEnd = timeToMinutes(
+    //             existingShift.ShiftTime.EndTime
+    //         );
+
+    //         const proposedStart = timeToMinutes(shift.shiftStart);
+    //         const proposedEnd = timeToMinutes(shift.shiftEnd);
+
+    //         if (
+    //             !Number.isFinite(existingStart) ||
+    //             !Number.isFinite(existingEnd) ||
+    //             !Number.isFinite(proposedStart) ||
+    //             !Number.isFinite(proposedEnd)
+    //         ) {
+    //             return false;
+    //         }
+
+    //         return autoShiftsOverlap(
+    //             existingStart,
+    //             existingEnd,
+    //             proposedStart,
+    //             proposedEnd
+    //         );
+    //     });
+    // }
 
     // fill in shifts with the smallest number of available employees
     const shiftsToPlan = [...shiftEligibility].sort((a, b) => {

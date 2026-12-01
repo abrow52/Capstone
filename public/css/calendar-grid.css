@@ -172,11 +172,6 @@
 }
 
 .day-name {
-  /* font-size: 12px;
-  text-transform: uppercase;
-  margin-bottom: 0px;
-  color: rgba(255, 255, 255, .5);
-  letter-spacing: .7px; */
   display:none;
 }
 
@@ -324,19 +319,6 @@
 .event-category.purple {
   background-color: #9b59b6;
 }
-
-/* .event-category {
-  height: 10px;
-  width: 10px;
-  display: inline-block;
-  margin: 6px 0 0;
-  vertical-align: top;
-} */
-
-/* .event span {
-  display: inline-block;
-  padding: 0 0 0 7px;
-} */
 
 .legend {
   position: absolute;
