@@ -123,27 +123,26 @@ body {
 }
 
 /* create shifts */
-#shiftsbtn {
+#shiftsbtn, #openShiftsbtn {
     width: 100%;
     margin-top: 20px;
 }
 
-#shiftsbtn h3 {
+#shiftsbtn h3{
     font-size: 20px;
     margin-bottom: 15px;
     padding-bottom: 10px;
     border-bottom: 1px solid #ddd;
 }
 
-#shiftsbtn label {
+#shiftsbtn label{
     display: block;
     margin: 12px 0 5px;
     font-size: 14px;
     font-weight: 600;
 }
 
-#shiftsbtn input,
-#shiftsbtn select {
+#shiftsbtn input{
     width: 100%;
     padding: 9px;
     border: 1px solid #ccc;
@@ -153,18 +152,18 @@ body {
     box-sizing: border-box;
 }
 
-#shiftsbtn .row {
+#shiftsbtn .row{
     display: flex;
     flex-direction: column;
     margin: 0;
 }
 
-#shiftsbtn .row > div {
+#shiftsbtn .row > div{
     width: 100%;
     padding: 0;
 }
 
-#shiftsbtn button {
+#shiftsbtn button{
     width: 100%;
     padding: 10px;
     margin-top: 15px;
@@ -175,7 +174,7 @@ body {
     cursor: pointer;
 }
 
-#shiftsbtn button:hover {
+#shiftsbtn button:hover{
     background-color: #20536e;
 }
 
