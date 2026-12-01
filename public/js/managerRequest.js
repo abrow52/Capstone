@@ -4,6 +4,7 @@ import { db } from "./firebase.js";
 
 import {collection, getDocs, updateDoc, doc, addDoc, deleteDoc, getDoc, writeBatch} from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 import { formatTime } from "./calendar.js";
+import { loadUserRequests } from "./requests.js";
 
 //logged-in user information
 const currentUserID = sessionStorage.getItem("userID");
@@ -331,6 +332,7 @@ export async function ManagerloadShiftRequests() {
                     await deleteDoc(doc(db, "Requests", requestDoc.id));
 
                     alert("Request denied. Shift is available again!");
+                    loadUserRequests();
                     ManagerloadShiftRequests();
 
                 } else if (request.reqType === "dropShift") {
