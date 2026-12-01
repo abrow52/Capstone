@@ -23,7 +23,7 @@
     <title>Home</title>
     <div class="navbar shadow-sm">
       <div class="container">
-         <a href="/home" class = "nav-link" style = "font-size: 20px;"> <strong id="welcomeUsername"></strong> </a>
+         <a href="/home" class = "nav-link" style = "font-size: 20px;"><img src="images/genie-lamp.png" style="width: 50px; height: 50px;"> <strong id="welcomeUsername"></strong> </a>
         <div id = "navBar">
           <div class="align-items-center">
             <ul  id="navItems" style="display:flex; list-style-type: none; gap: 10px">
@@ -43,7 +43,7 @@
       </div>
     </div>
   </header>
-  <body data-calendar-view="personal" id="pageBody"> 
+  <body data-calendar-view="all" id="pageBody"> 
     <!-- Mailbox overlay -->
     <div id="myForm" class="mailbox-overlay" style="display:none;">
       <div class="mailbox-window">
@@ -79,15 +79,29 @@
           <h5>New Message</h5>
           <form id="sendMessageForm">
             <label for="employee-name">To</label>
-            <select id="employee-name" required>
-              <option value="">Select an employee</option>
-            </select>
+            <div id="recipientDiv">
+              <label for="sendToAllUsers" class="sendAllLabel">
+                <input type="checkbox" id="sendToAllUsers">
+                Send to all employees
+              </label>
+
+              <div class="recipient-dropdown">
+                  <button type="button" id="recipientDropdownBtn">
+                      Select employees ▼
+                  </button>
+              
+                  <div id="recipientDropdownList" class="recipient-list" style="display:none;"></div>
+              </div>
+            </div>
+        
             <label for="messageSubject">Subject</label>
             <input type="text" id="messageSubject" required>
+        
             <label for="messageBody">Message</label>
             <textarea id="messageBody" required></textarea>
+        
             <button type="submit" class="btn btn-primary">
-              Send Message
+                Send Message
             </button>
           </form>
         </div>
@@ -316,7 +330,7 @@
               </button>
             </div>
           </div>
-      </div>
+        </div>
 
       </div>
     </div>

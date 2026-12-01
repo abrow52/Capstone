@@ -1,3 +1,5 @@
+//employee interactions with requests and req display
+
 import { db } from "./firebase.js";
 import {collection, doc, setDoc, getDocs, getDoc, where, query, addDoc, deleteDoc, writeBatch} from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 
@@ -347,6 +349,7 @@ async function loadEmployeeShifts() {
     }
 }
 
+//add check to only display shifts that are already requested to be dropped
 function displayEmployeeShifts() {
     assignedShiftsDiv.innerHTML = "";
 

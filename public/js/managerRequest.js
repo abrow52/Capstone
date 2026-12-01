@@ -1,3 +1,5 @@
+//manager interactions with requests
+
 import { db } from "./firebase.js";
 
 import {collection, getDocs, updateDoc, doc, addDoc, deleteDoc, getDoc, writeBatch} from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";

@@ -1,10 +1,9 @@
 import { db } from "./firebase.js";
 
-import {
-    collection, getDocs, getDoc, query, where, addDoc, updateDoc, deleteDoc, doc, Timestamp
-} from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
+import {collection, getDocs, getDoc, query, where, addDoc, updateDoc, deleteDoc, doc, Timestamp} from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 
 import { formatShiftTime } from "./shifts.js";
+import { deleteEmployee } from "./deleteUser.js";
 
 const currentUserID = sessionStorage.getItem("userID");
 const currentTitle = sessionStorage.getItem("Title");
@@ -538,8 +537,60 @@ async function loadEmployeeDirectory() {
         const card = document.createElement("div");
         card.className = "employeeInfo";
 
+        // const heading = document.createElement("h5");
+        // heading.textContent = employee.Name || "Unnamed Employee";
+        const header = document.createElement("div");
+        header.className = "employeeInfoHeader";
+
         const heading = document.createElement("h5");
         heading.textContent = employee.Name || "Unnamed Employee";
+
+        // const employeeName = document.createElement("h5");
+        // employeeName.textContent = employee.Name || "Unnamed Employee";
+
+        const deleteButton = document.createElement("button");
+        deleteButton.type = "button";
+        deleteButton.className = "deleteEmployeeBtn";
+        deleteButton.textContent = "×";
+        deleteButton.title = "Delete employee";
+        // deleteButton.setAttribute(
+        //     "aria-label",
+        //     `Delete ${employee.Name || "employee"}`
+        // );
+
+        deleteButton.addEventListener("click", async (event) => {
+            event.stopPropagation();
+
+            // const confirmed = confirm(
+            //     `Are you sure you want to permanently delete ${employee.Name || "this employee"}? This will also delete their associated records. This action cannot be undone.`
+            // );
+            const confirmed = confirm(
+                `Are you sure you want to permanently delete ${employee.Name}? ` +
+                "Their contact information, availability, requests, and " +
+                "scheduled shift assignments will also be removed."
+            );
+
+            if (!confirmed) return;
+
+            try {
+                deleteButton.disabled = true;
+        
+                await deleteEmployee(userDoc.id);
+        
+                alert("Employee successfully deleted.");
+        
+                await loadEmployeeDirectory();
+        
+            } catch (error) {
+                console.error(error);
+        
+                alert("There was a problem deleting this employee.");
+        
+                deleteButton.disabled = false;
+            }
+        });
+
+        header.append(heading, deleteButton);
 
         const details = document.createElement("div");
 
@@ -565,7 +616,7 @@ async function loadEmployeeDirectory() {
             details.appendChild(paragraph);
         });
 
-        card.append(heading, details);
+        card.append(header, details);
 
         // Get employee's approved availability
         const employeeAvailability =

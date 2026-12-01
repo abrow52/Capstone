@@ -793,22 +793,22 @@ export async function loadCalendarEvents() {
 
   const toggleButton = document.getElementById("calendarViewToggle");
 
-if (toggleButton && !toggleButton.dataset.listenerAdded) {
-    toggleButton.dataset.listenerAdded = "true";
+  if (toggleButton && !toggleButton.dataset.listenerAdded) {
+      toggleButton.dataset.listenerAdded = "true";
 
-    toggleButton.addEventListener("change", function() {
+      toggleButton.addEventListener("change", function() {
 
-        console.log("Calendar toggle changed!");
+          console.log("Calendar toggle changed!");
 
-        if (window.scheduleCalendar) {
-            window.scheduleCalendar.toggleView();
+          if (window.scheduleCalendar) {
+              window.scheduleCalendar.toggleView();
 
-            console.log("Toggle function accessed!");
-        } else {
-            console.error("scheduleCalendar is not defined!");
-        }
-    });
-}
+              console.log("Toggle function accessed!");
+          } else {
+              console.error("scheduleCalendar is not defined!");
+          }
+      });
+  }
 }
 
 //display open shifts

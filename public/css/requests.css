@@ -19,6 +19,10 @@
     flex-direction: row;
 }
 
+#reqCard{
+    border: none;
+}
+
 .requestCard{
     background-color: #f9fafb;
     border: 1px solid #e2e5e9;
@@ -37,6 +41,12 @@
 
 .request-card p {
     margin: 4px 0;
+}
+
+.requestDetails{
+    height: auto;
+    overflow-y: auto;
+    max-height: 40vh;
 }
 
 #myAssignedShifts {
@@ -286,6 +296,8 @@
 .assignment-switch input:focus-visible + .assignment-slider {
     outline: 2px solid #2196F3;
     outline-offset: 3px;
+}
+
 #leaveTypeSelect{
     padding-bottom: 10px;
 }
@@ -300,4 +312,29 @@
     flex-direction: row;
     gap: 5px;
     padding-bottom: 10px;
+}
+
+/* Main Requests collapsible section */
+.mainRequestDetails > summary {
+    cursor: pointer;
+    list-style: none;
+}
+
+.mainRequestDetails summary:hover {
+    color: #666;
+}
+
+.mainRequestDetails > summary::-webkit-details-marker {
+    display: none;
+}
+
+.mainRequestDetails > summary::marker {
+    content: "";
+}
+
+/* Requests heading */
+.mainRequestDetails > summary h5 {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
 }

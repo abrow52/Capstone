@@ -45,10 +45,11 @@
   display: inline-block;
   visibility: visible;
   opacity: 1;
-  background-color: rgb(16, 177, 177);
-  color: white;
+  border: 1px solid #d5dbe1;
+  border-radius: 8px;
+  background-color: #ffffff;
+  color: black;
   font-size: 16px;
-  border: 1px solid black;
 }
 
 h5{
@@ -57,6 +58,8 @@ h5{
 
 #mail {
   margin-top: 15px;
+  max-height: 50vh;
+  overflow-y: auto;
 }
 
 .message-preview {
@@ -85,6 +88,8 @@ h5{
   padding: 15px;
   border: 1px solid #ddd;
   border-radius: 8px;
+  overflow-y: auto;
+  max-height: 50vh;
 }
 
 #messageDetails p {
@@ -124,4 +129,126 @@ h5{
 
 .open-button:hover {
     text-decoration: underline;
+}
+
+.message-preview,
+.messageBox {
+    position: relative;
+}
+
+.deleteMessageBtn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: transparent;
+    color: #dc3545;
+    border: none;
+    font-size: 24px;
+    font-weight: bold;
+    line-height: 1;
+    padding: 2px 6px;
+    cursor: pointer;
+}
+
+.deleteMessageBtn:hover {
+    color: #a71d2a;
+    transform: scale(1.15);
+}
+
+#employee-name {
+  width: 100%;
+  min-height: 120px;
+  padding: 8px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  margin-bottom: 10px;
+}
+
+#recipientDiv{
+  display: flex;
+  flex-direction: column;
+  /* max-width: 100%; */
+}
+
+.recipient-dropdown {
+  position: relative;
+  width: 100%;
+  margin-bottom: 15px;
+}
+
+#recipientDropdownBtn {
+  width: 100%;
+  padding: 10px;
+  padding-top: none;
+  background: white;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.recipient-list {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 100%;
+  max-height: 200px;
+  overflow-y: auto;
+  background: white;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  z-index: 1000;
+  padding: 8px;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+}
+
+.recipient-option {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  margin: 0;
+  text-align: left;
+  box-sizing: border-box;
+}
+
+/* Individual employee checkboxes */
+.recipient-option input[type="checkbox"] {
+  width: 16px !important;
+  height: 16px;
+  flex: 0 0 16px;
+  margin: 0 !important;
+  padding: 0;
+  cursor: pointer;
+}
+
+/* Employee names */
+.recipient-option span {
+  margin: 0;
+  padding: 0;
+  text-align: left;
+}
+
+/* Send to everyone checkbox */
+.sendAllLabel {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  width: 100%;
+  /* margin: 10px 0 15px; */
+  padding: 0;
+  text-align: left;
+}
+
+.sendAllLabel input[type="checkbox"] {
+  width: 16px !important;
+  height: 16px;
+  flex: 0 0 16px;
+  margin: 0 !important;
+  padding: 0;
 }
