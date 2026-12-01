@@ -167,6 +167,11 @@ function hideForm() {
         shiftsForm.reset();
     }
 
+    if (OpenShiftsForm) {
+        OpenShiftsForm.style.display = "none";
+        OpenShiftsForm.reset();
+    }
+    
     document.getElementById("shiftType").disabled = false;
 
     if(document.getElementById("shiftQuantity")){
