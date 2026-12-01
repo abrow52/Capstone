@@ -1,6 +1,6 @@
 
 import { db } from "./firebase.js";
-import { collection, doc, getDoc, getDocs, query, where, setDoc, updateDoc, serverTimestamp} from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
+import { collection, doc, getDoc, getDocs, query, where, setDoc, updateDoc, serverTimestamp, arrayUnion} from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 
 const currentUserID = sessionStorage.getItem("userID");
 
@@ -17,7 +17,9 @@ const composeView = document.getElementById("composeView");
 const mailDiv = document.getElementById("mail");
 const messageDetails = document.getElementById("messageDetails");
 
-const employeeSelect = document.getElementById("employee-name");
+const recipientDropdownBtn = document.getElementById("recipientDropdownBtn");
+const recipientDropdownList = document.getElementById("recipientDropdownList");
+const sendToAllUsers = document.getElementById("sendToAllUsers");
 
 const sendMessageForm = document.getElementById("sendMessageForm");
 const replyForm = document.getElementById("replyForm");
@@ -91,6 +93,33 @@ document.getElementById("backFromCompose").addEventListener("click", () => {
     showInbox();
 });
 
+//delete a message from the inbox
+async function deleteMessage(messageID) {
+    const confirmed = confirm(
+        "Are you sure you want to delete this message from your mailbox?"
+    );
+
+    if (!confirmed) return;
+
+    try {
+        await updateDoc(doc(db, "Messages", messageID), {
+            hiddenFor: arrayUnion(currentUserID)
+        });
+
+        alert("Message deleted from your mailbox.");
+
+        await loadInbox();
+
+        if (activeThreadID) {
+            showInbox();
+        }
+
+    } catch (error) {
+        console.error("Error deleting message:", error);
+        alert("Could not delete this message.");
+    }
+}
+
 //load messages in the inbox
 async function loadInbox() {
     if (!currentUserID) return;
@@ -113,7 +142,12 @@ async function loadInbox() {
         }
 
         //display newest messages first
-        const messages = snapshot.docs.sort((a, b) => {
+        const messages = snapshot.docs
+            .filter(messageDoc => {
+                const message = messageDoc.data();
+                return !message.hiddenFor?.includes(currentUserID);
+            })
+            .sort((a, b) => {
             const dateA = a.data().createdAt?.toMillis() || 0;
             const dateB = b.data().createdAt?.toMillis() || 0;
 
@@ -142,6 +176,18 @@ async function loadInbox() {
             preview.appendChild(sender);
             preview.appendChild(subject);
             preview.appendChild(date);
+
+            const deleteButton = document.createElement("button");
+            deleteButton.textContent = "×";
+            deleteButton.classList.add("deleteMessageBtn");
+            deleteButton.title = "Delete message";
+
+            deleteButton.addEventListener("click", async (event) => {
+                event.stopPropagation();
+                await deleteMessage(messageDoc.id);
+            });
+
+            preview.appendChild(deleteButton);
 
             preview.addEventListener("click", () => {
                 openMessage(messageDoc.id, message);
@@ -187,6 +233,7 @@ async function openMessage(messageID, message) {
             const data = messageDoc.data();
 
             const messageBox = document.createElement("div");
+            messageBox.classList.add("messageBox");
 
             const sender = document.createElement("strong");
             sender.textContent = data.senderName || "Unknown sender";
@@ -246,64 +293,148 @@ async function loadEmployees() {
             collection(db, "userInfo")
         );
 
-        employeeSelect.innerHTML =
-            '<option value="">Select an employee</option>';
+        recipientDropdownList.innerHTML = "";
 
         employeeSnapshot.forEach((employeeDoc) => {
             if (employeeDoc.id === currentUserID) return;
 
             const employee = employeeDoc.data();
-            const employeeName = employee.Name;
 
-            const option = document.createElement("option");
-            option.value = employeeDoc.id;
-            option.textContent = employee.Name;
+            const label = document.createElement("label");
+            label.classList.add("recipient-option");
 
-            employeeSelect.appendChild(option);
+            const checkbox = document.createElement("input");
+            checkbox.type = "checkbox";
+            checkbox.classList.add("recipientCheckbox");
+            checkbox.value = employeeDoc.id;
+
+            checkbox.addEventListener("change", updateRecipientLabel);
+
+            const name = document.createElement("span");
+            name.textContent = employee.Name || "Unnamed Employee";
+
+            label.appendChild(checkbox);
+            label.appendChild(name);
+
+            recipientDropdownList.appendChild(label);
         });
+
+        updateRecipientLabel();
 
     } catch (error) {
         console.error("Could not load employees:", error);
     }
 }
 
+// Open and close the dropdown
+recipientDropdownBtn.addEventListener("click", () => {
+    if (sendToAllUsers.checked) return;
+
+    recipientDropdownList.style.display =
+        recipientDropdownList.style.display === "none"
+            ? "block"
+            : "none";
+});
+
+//display selected user in dropdown box
+function updateRecipientLabel() {
+    const selected = recipientDropdownList.querySelectorAll(
+        ".recipientCheckbox:checked"
+    );
+
+    if (selected.length === 0) {
+        recipientDropdownBtn.textContent = "Select employees";
+    } else {
+        const selectedNames = Array.from(selected).map(checkbox => {
+            return checkbox.parentElement.querySelector("span").textContent;
+        });
+
+        recipientDropdownBtn.textContent = selectedNames.join(", ");
+    }
+}
+
+//send to all users
+sendToAllUsers.addEventListener("change", () => {
+    recipientDropdownBtn.disabled = sendToAllUsers.checked;
+
+    recipientDropdownList.style.display = "none";
+});
+
 //send a message
 sendMessageForm.addEventListener("submit", async (event) => {
     event.preventDefault();
 
-    const recipientID = employeeSelect.value;
     const subject = document.getElementById("messageSubject").value.trim();
     const body = document.getElementById("messageBody").value.trim();
 
-    if (!recipientID || !subject || !body) {
+    if (!subject || !body) {
         alert("Please complete all fields.");
         return;
     }
 
+    let recipientIDs = [];
+
     try {
-        const messageRef = doc(collection(db, "Messages"));
+        // Send to all employees
+        if (sendToAllUsers.checked) {
+            const employeeSnapshot = await getDocs(
+                collection(db, "userInfo")
+            );
+        
+            recipientIDs = employeeSnapshot.docs
+                .map(employeeDoc => employeeDoc.id)
+                .filter(id => id !== currentUserID);
+        
+        } else {
+            recipientIDs = Array.from(
+                recipientDropdownList.querySelectorAll(
+                    ".recipientCheckbox:checked"
+                )
+            ).map(checkbox => checkbox.value);
+        }
 
-        await setDoc(messageRef, {
-            senderId: currentUserID,
-            recipientId: recipientID,
-            participantIds: [currentUserID, recipientID],
-            senderName: currentUserName,
-            subject: subject,
-            body: body,
-            createdAt: serverTimestamp(),
-            read: false,
-            threadId: messageRef.id
-        });
+        if (recipientIDs.length === 0) {
+            alert("Please select at least one employee.");
+            return;
+        }
 
-        alert("Message sent!");
+        // Create a separate message for each recipient
+        for (const recipientID of recipientIDs) {
+            const messageRef = doc(collection(db, "Messages"));
+
+            await setDoc(messageRef, {
+                senderId: currentUserID,
+                recipientId: recipientID,
+                participantIds: [currentUserID, recipientID],
+                senderName: currentUserName,
+                subject: subject,
+                body: body,
+                createdAt: serverTimestamp(),
+                read: false,
+                threadId: messageRef.id
+            });
+        }
+
+        alert(`Message successfully sent to ${recipientIDs.length} employee(s)!`);
 
         sendMessageForm.reset();
+        recipientDropdownList.querySelectorAll(
+            ".recipientCheckbox"
+        ).forEach(checkbox => {
+            checkbox.checked = false;
+        });
+
+        recipientDropdownBtn.disabled = false;
+        recipientDropdownList.style.display = "none";
+
+        updateRecipientLabel();
         showInbox();
         await loadInbox();
+        await loadEmployees();
 
     } catch (error) {
-        console.error("Error sending message:", error);
-        alert("Could not send message: " + error.message);
+        console.error("Error sending messages:", error);
+        alert("There was a problem sending the messages: " + error.message);
     }
 });
 

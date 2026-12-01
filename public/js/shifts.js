@@ -1,4 +1,5 @@
 //draw different claendars and shifts
+
 import { db } from "./firebase.js";
 import {collection, getDocs, getDoc, setDoc, doc, runTransaction, addDoc, where, query} from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 import { initializeShiftManagement, handleShiftEditSubmit } from "./shiftManagement.js";
@@ -1239,6 +1240,7 @@ function updateShiftAssignmentsInPlace() {
     });
 }
 
+//draws events on the scheduling calendar
 function drawSchedulingEvents() {
     if (!window.scheduleCalendar) return;
 

@@ -20,7 +20,8 @@
     <title>Home</title>
     <div class="navbar shadow-sm">
       <div class="container">
-         <a href="/home" class = "nav-link" style = "font-size: 20px;"> <strong id="welcomeUsername"></strong> </a>
+        <!-- <img src="images/genie-lamp (1).png" style="max-width: 20px; max-height: 20px; padding:none; margin: none;"> -->
+         <a href="/home" class = "nav-link" style = "font-size: 20px;"><img src="images/genie-lamp.png" style="width: 50px; height: 50px;"> <strong id="welcomeUsername"></strong> </a>
         <div id = "navBar">
           <div class="align-items-center">
             <ul  id="navItems" style="display:flex; list-style-type: none; gap: 10px">
@@ -76,15 +77,29 @@
           <h5>New Message</h5>
           <form id="sendMessageForm">
             <label for="employee-name">To</label>
-            <select id="employee-name" required>
-              <option value="">Select an employee</option>
-            </select>
+            <div id="recipientDiv">
+              <label for="sendToAllUsers" class="sendAllLabel">
+                <input type="checkbox" id="sendToAllUsers">
+                Send to all employees
+              </label>
+
+              <div class="recipient-dropdown">
+                  <button type="button" id="recipientDropdownBtn">
+                      Select employees ▼
+                  </button>
+              
+                  <div id="recipientDropdownList" class="recipient-list" style="display:none;"></div>
+              </div>
+            </div>
+        
             <label for="messageSubject">Subject</label>
             <input type="text" id="messageSubject" required>
+        
             <label for="messageBody">Message</label>
             <textarea id="messageBody" required></textarea>
+        
             <button type="submit" class="btn btn-primary">
-              Send Message
+                Send Message
             </button>
           </form>
         </div>
@@ -125,7 +140,9 @@
       <div class="sidebar">
           <!-- requests section -->
           <div class="requests">
-              <h5>
+            <details open class="mainRequestDetails">
+              <summary>
+                <h5>
                   Requests
                   <div id="reqFormBtn">
                     <button type="button" id="showDropShiftForm">
@@ -135,8 +152,9 @@
                         Time Off
                     </button>
                   </div>
-              </h5>
-              <div class="card">
+                </h5>
+              </summary>
+              <div class="card" id="reqCard">
                 <!-- drop shift -->
                 <form id="reqDropShiftForm" style="display:none;">
                   <h3>Request to Drop a Shift</h3>
@@ -195,19 +213,24 @@
                   <summary><h6><u>Pending</u></h6></summary>
                   <div id="pendingReqs"></div>
                 </details>
-
                 <details class="requestDetails">
-                  <summary>
-                    <h6><u>Approved</u></h6></summary>
-                  <div id="approvedReqs"></div>
+                    <summary>
+                        <h6>Approved</h6>
+                        <span class="dropdownArrow"></span>
+                    </summary>
+                    <div id="approvedReqs"></div>
                 </details>
 
                 <details class="requestDetails">
-                  <summary><h6><u>Denied</u></h6></summary>
-                  <div id="deniedReqs"></div>
+                    <summary>
+                        <h6>Denied</h6>
+                        <span class="dropdownArrow"></span>
+                    </summary>
+                    <div id="deniedReqs"></div>
                 </details>
 
               </div>
+            </details>
           </div>
 
           <div class="openShifts">

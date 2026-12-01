@@ -24,6 +24,7 @@
     gap: 30px;
 }
 
+
 .dashboard-card h2 {
     border-bottom: 1px solid rgb(64, 69, 70);
     padding-bottom: 12px;
@@ -43,6 +44,22 @@
     flex: 1;
 }
 
+/* #employeeDirectorySection {
+    display: block;
+    width: 100%;
+    padding: 25px;
+    background-color: white;
+    border-radius: 8px;
+    color: black;
+    box-shadow: 0px 0px 10px 4px rgb(80, 78, 78);
+}
+
+#employeeDirectorySection h2 {
+    border-bottom: 1px solid rgb(64, 69, 70);
+    padding-bottom: 12px;
+    margin-bottom: 20px;
+} */
+
 #employeeDirectory{
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -59,6 +76,32 @@
 
 .employeeInfo p {
     margin: 6px 0;
+}
+
+.employeeInfoHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+}
+
+.employeeInfoHeader h5 {
+    margin: 0;
+}
+
+.deleteEmployeeBtn {
+    background: none;
+    border: none;
+    color: #dc3545;
+    font-size: 28px;
+    font-weight: bold;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0 5px;
+}
+
+.deleteEmployeeBtn:hover {
+    color: #a71d2a;
 }
 
 .availabilityDay {
@@ -136,6 +179,22 @@
     border-top: 1px solid #eee;
     padding: 10px 0;
 }
+
+/* #employeeDirectorySection {
+    display: block;
+    width: 100%;
+    padding: 25px;
+    background-color: white;
+    border-radius: 8px;
+    color: black;
+    box-shadow: 0px 0px 10px 4px rgb(80, 78, 78);
+}
+
+#employeeDirectorySection h2 {
+    border-bottom: 1px solid rgb(64, 69, 70);
+    padding-bottom: 12px;
+    margin-bottom: 20px;
+} */
 
 @media (max-width: 768px) {
     .availability-container {
@@ -297,11 +356,28 @@
 }
 
 /* Employee section */
-#employeeDirectorySection {
+/* #employeeDirectorySection {
     background: white;
     border-radius: 12px;
     padding: 20px;
+    color: black;
     box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+} */
+
+#employeeDirectorySection {
+    display: block;
+    width: 100%;
+    padding: 25px;
+    background-color: white;
+    border-radius: 8px;
+    color: black;
+    box-shadow: 0px 0px 10px 4px rgb(80, 78, 78);
+}
+
+#employeeDirectorySection h2 {
+    border-bottom: 1px solid rgb(64, 69, 70);
+    padding-bottom: 12px;
+    margin-bottom: 20px;
 }
 
 /* Section heading */

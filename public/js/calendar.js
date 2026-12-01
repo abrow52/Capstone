@@ -793,14 +793,14 @@ export async function loadCalendarEvents() {
 
   const toggleButton = document.getElementById("calendarViewToggle");
 
-if (toggleButton && !toggleButton.dataset.listenerAdded) {
-    toggleButton.dataset.listenerAdded = "true";
+  if (toggleButton && !toggleButton.dataset.listenerAdded) {
+      toggleButton.dataset.listenerAdded = "true";
 
-    toggleButton.addEventListener("change", function() {
+      toggleButton.addEventListener("change", function() {
 
 
-        if (window.scheduleCalendar) {
-            window.scheduleCalendar.toggleView();
+          if (window.scheduleCalendar) {
+              window.scheduleCalendar.toggleView();
 
         } else {
             console.error("scheduleCalendar is not defined!");
