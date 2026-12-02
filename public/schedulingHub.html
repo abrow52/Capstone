@@ -68,7 +68,7 @@
           <form id="replyForm">
             <label for="replyBody">Write a reply</label>
             <textarea id="replyBody" required></textarea>
-            <button type="submit" class="btn btn-primary">Send Reply</button>
+            <button type="submit" class="btn btn-primary submit-btn">Send Reply</button>
           </form>
         </div>
         <!-- compose message view -->
@@ -156,22 +156,22 @@
           <!-- labor info -->
           <div id="shiftInfoPanel" style="display:none;">
             <div class="shift-info-header">
-                <h5>Shift Information <button type="button" id="closeShiftInfo">✕</button></h5>
+                <h5>Shift Information <button type="button" id="closeShiftInfo" class="close-info-btn">✕</button></h5>
             </div>
             <div id="shiftInfoContent"></div>
           </div>
           <!-- Schedule creation controls -->
           <div id="scheduleModeControls" style="display:none;">
-              <!-- <h5>Creating Schedule <button type="button" id = "GenerateButton"> Generate Schedule</button></h5>              <p>Select a shift on the calendar to begin assigning employees.</p> -->
-              <h5>Creating Schedule <button type="button" id= "generateScheduleBtn"> Generate Schedule</button></h5> 
-              <div id="autoSchedulePanel" style="display:none;">
-                <hr>
+              <!-- <h5>Creating Schedule <button type="button" id = "GenerateButton"> Generate Schedule</button></h5>              
+              <p>Select a shift on the calendar to begin assigning employees.</p> -->
+              <h5>Creating Schedule <button type="button" id="generateScheduleBtn"> Generate Schedule</button></h5> 
+              <div id="autoSchedulePanel">
+                <!-- <hr> -->
                 <h5>Generate Automatic Schedule</h5>
                 <p>
                     Before generating the schedule, please review and resolve
                     any pending employee requests.
                 </p>
-                <div class="shiftDates">
                 <div>
                     <label for="autoScheduleStart">Start Date:</label>
                     <input type="date" id="autoScheduleStart" required>
@@ -180,8 +180,7 @@
                     <label for="autoScheduleEnd">End Date:</label>
                     <input type="date" id="autoScheduleEnd" required>
                 </div>
-                </div>
-                <hr>
+                <br>
                 <h6>Existing Assignments</h6>
                 <p>How should existing assignments in this date range be handled?</p>
                 <label>
@@ -193,14 +192,16 @@
                     <input type="radio" name="existingScheduleOption" value="replace">
                     Allow existing assignments to be replaced when necessary.
                 </label>
+                <!-- <hr> -->
+                <div id="generationBtns">
+                  <button type="button" id="startAutoScheduleBtn">
+                      Generate
+                  </button>
+                  <button type="button" class="cancel-btn" id="cancelAutoScheduleBtn">
+                      Cancel
+                  </button>
+                </div>
                 <hr>
-                <button type="button" id="startAutoScheduleBtn">
-                    Continue
-                </button>
-
-                <button type="button" id="cancelAutoScheduleBtn">
-                    Cancel
-                </button>
               </div>
               <p>Select a shift on the calendar to begin assigning employees.</p>
               <div id="shiftAssignmentPanel" style="display:none;">
@@ -214,16 +215,9 @@
                   Select a shift on the calendar.
                 </div>
                 <hr>
-                <!-- <button id="saveScheduleBtn" type="button">
-                  Save Schedule
-                </button> -->
-                <!-- <button id="cancelPendingBtn" type="button">
-                  Cancel pending changes
-                </button> -->
-                <hr>
               </div>
               <div>
-                <button id="cancelPendingBtn" type="button">
+                <button id="cancelPendingBtn" class="cancel-btn" type="button">
                   Cancel pending changes
                 </button>
                 <button id="saveScheduleBtn" type="button">
@@ -266,13 +260,15 @@
                       and original start and end times.
                   </p>
                 </div>
-                <label for="shiftType">Shift type</label>
-                <select id="shiftType" name="shiftType" required="">
-                  <option value="">Select type</option>
-                  <option value="Morning">Morning</option>
-                  <option value="Evening">Evening</option>
-                  <option value="Night">Night</option>
-                </select>
+                <div id="shiftTypeSection">
+                  <label for="shiftType">Shift type</label>
+                  <select id="shiftType" name="shiftType" required="">
+                    <option value="">Select type</option>
+                    <option value="Morning">Morning</option>
+                    <option value="Evening">Evening</option>
+                    <option value="Night">Night</option>
+                  </select>
+                </div>
                 <div class="row">
                   <div class="shiftTimes">
                     <div>
@@ -284,7 +280,7 @@
                       <input type="time" id="endTime" name="endTime" required="">
                   </div>
                   </div>
-                  <div class="shiftDates" id = "shiftDates">
+                  <div class="shiftDates">
                     <div>
                       <label for="shiftStartDate">Start Date:</label>
                       <input type="date" id="shiftStartDate" required>
@@ -294,11 +290,11 @@
                       <input type="date" id="shiftEndDate">
                     </div>
                   </div>
-                  <div>
+                  <div id="shiftQuantitySection">
                     <label for="shiftQuantity">Number of shifts to create</label>
                     <input type="number" id="shiftQuantity" name="shiftQuantity" min="1" step="1" value="1" required>
                   </div>
-                  <div class="repeat-shift">
+                  <div class="repeat-shift" id="shiftDaysSection">
                     <label>Repeat Shift</label>
                     <div id="shiftDays">
                         <label><input type="checkbox" name="shiftDays" value="Sunday">Sunday</label>
@@ -311,8 +307,8 @@
                     </div>
                   </div>
                 </div>
-                <button type="submit">Save Shifts</button>
-                <button type="button" id="closeShiftForm" onclick="hideForm()">Cancel</button>
+                <button class="submit-btn" id="saveShifts" type="submit">Save Shifts</button>
+                <button type="button" class="cancel-btn" id="closeShiftForm" onclick="hideForm()">Cancel</button>
               </form>
               <div id="selectedManagedShiftDetails"></div>
               <hr>

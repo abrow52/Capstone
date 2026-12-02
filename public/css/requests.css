@@ -12,7 +12,7 @@
     box-shadow: 0 3px 12px rgba(0, 0, 0, 0.5);
 }
 
-.requests h5, .openShifts h5 {
+.requests h5, .openShifts h5{
     /* border-bottom: 1px solid rgb(64, 69, 70); */
     padding-bottom: 10px;
     display: flex;
@@ -143,17 +143,19 @@
 #exitShiftManagement, 
 #exitScheduleMode, 
 #saveScheduleBtn, 
-#GenerateButton,
 #showCompose,
+#GenerateButton,
 #generateScheduleBtn,
 #cancelPendingBtn, 
 #startAutoScheduleBtn,
-#cancelAutoScheduleBtn,
+/* #cancelAutoScheduleBtn, */
 #postShiftButton,
+#editDeleteShiftBtn,
 .btn.btn-primary,
 .btn.btn-success.me-2,
 .btn.btn-secondary,
-.btn.btn-success {
+.btn.btn-success
+.submit-btn, .cancel-btn {
     border-radius: 8px;
     padding: 9px 8px;
     background: #f1f1f1;
@@ -166,6 +168,24 @@
     margin-top: 15px;
 }
 
+#generationBtns{
+    margin-bottom: 10px;
+    margin-top: 5px;
+}
+
+#unassgnmentBtn{
+    margin-bottom: 5px;
+}
+
+#saveShifts{
+    border-radius: 8px;
+    padding: 9px 8px;
+    background: #f1f1f1;
+    border: 1px solid #ddd;
+    color: black;
+    cursor: pointer;
+}
+
 #reqFormBtn button:hover, 
 #reqDropShiftForm button:hover,
 #reqTimeOffForm button:hover, 
@@ -175,11 +195,14 @@
 #saveScheduleBtn:hover,
 #GenerateButton:hover,
 #showCompose:hover,
+#generateScheduleBtn:hover,
+#showCompose:hover,
 #generateScheduleBtn:hover, 
 #cancelPendingBtn:hover, 
 #startAutoScheduleBtn:hover,
 #cancelAutoScheduleBtn:hover,
 #postShiftButton:hover,
+#assignBtn:hover,
 .btn.btn-primary:hover,
 .btn.btn-success.me-2:hover,
 .btn.btn-secondary:hover,

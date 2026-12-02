@@ -284,7 +284,7 @@ export async function ManagerloadShiftRequests() {
                     });
 
                     alert("Time-off request approved!");
-
+                    loadUserRequests();
                     ManagerloadShiftRequests();
                 } else if (request.reqType === "availabilityChange"){
                     const batch = writeBatch(db);

@@ -37,6 +37,9 @@ const editScopeContainer = document.getElementById("editScopeContainer");
 const deleteScopeContainer = document.getElementById("deleteScopeContainer");
 const deleteScopeSelect = document.getElementById("deleteScope");
 const editScopeSelect = document.getElementById("editScope");
+const shiftTypeSection = document.getElementById("shiftTypeSection");
+const shiftQuantitySection = document.getElementById("shiftQuantitySection");
+const shiftDaysSection = document.getElementById("shiftDaysSection");
 
 //safegaurd
 async function updateShiftAndCheckAssignments(shiftIDs, startTime, endTime, startDate, endDate) {
@@ -1099,6 +1102,9 @@ function openShiftForEditing(shiftEvent) {
 
     document.getElementById("shiftType").disabled = true;
     document.getElementById("shiftQuantity").disabled = true;
+    shiftTypeSection.style.display = "none";
+    shiftQuantitySection.style.display = "none";
+    shiftDaysSection.style.display = "none";
 
     shiftsForm.querySelector('button[type="submit"]').textContent =
         "Save Changes";
@@ -1129,6 +1135,7 @@ window.selectShiftForEditing = function(shiftEvent) {
 
     const editButton = document.createElement("button");
     editButton.type = "button";
+    editButton.id = "editDeleteShiftBtn";
     editButton.textContent = "Edit Shift";
 
     editButton.addEventListener("click", () => {
@@ -1140,6 +1147,7 @@ window.selectShiftForEditing = function(shiftEvent) {
 
     const deleteButton = document.createElement("button");
     deleteButton.type = "button";
+    deleteButton.id = "editDeleteShiftBtn";
     deleteButton.textContent = "Delete Shift";
 
     

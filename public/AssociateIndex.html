@@ -3,9 +3,10 @@
   <link rel="stylesheet" href="css/calendar-grid.css">
   <link rel="stylesheet" href="css/calendar-list.css">
   <link rel="stylesheet" href="css/openShifts.css">
-  <link rel="stylesheet" href="css/requests.css">
+  <!-- <link rel="stylesheet" href="css/requests.css"> -->
   <link rel="stylesheet" href="css/messages.css" >
   <link rel="stylesheet" href="css/universal.css" >
+  <link rel="stylesheet" href="css/requests.css">
    <script type="module" src="js/managerRequest.js "></script>
   <script type="module" src="js/calendar.js"></script>
   <script type="module" src="js/requests.js"></script>
@@ -166,7 +167,7 @@
                   </div>
               
                   <button type="submit" id = "submitDropShift">Submit Drop Request</button>
-                  <button type="button" id="cancelDropShift">Cancel</button>
+                  <button type="button" class="cancel-btn" id="cancelDropShift">Cancel</button>
                 </form>
                 <!-- time off -->
                 <form id="reqTimeOffForm" style="display:none;">
@@ -205,7 +206,7 @@
                     </div>
                   </div>
                   <button type="submit">Submit Request</button>
-                  <button type="button" id="cancelTimeOff">Cancel</button>
+                  <button type="button" class="cancel-btn" id="cancelTimeOff">Cancel</button>
                 </form>
               </div>
               <div class="requestList">
@@ -233,8 +234,8 @@
             </details>
           </div>
 
-          <div class="openShifts">
-          <h5>Open Shifts
+            <div class="openShifts">
+                        <h5>Open Shifts
             <div id="reqFormBtn" >
                <button type="button" id="postShiftButton" style = "display:none;">
                 Post Shift
@@ -286,7 +287,6 @@
          <div id="shiftList"></div> 
       </div>
       </div>
-      </div>
     </div>
     <div id="requestList"></div>
       <template id="requestTemplate">
@@ -311,6 +311,5 @@
     function closeForm() {
         document.getElementById("myForm").style.display = "none";
     }
-
   </script>
 </html>

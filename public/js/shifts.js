@@ -3,7 +3,7 @@
 import { db } from "./firebase.js";
 import {collection, getDocs, getDoc, setDoc, doc, runTransaction, addDoc, where, query} from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 import { initializeShiftManagement, handleShiftEditSubmit } from "./shiftManagement.js";
-import { loadCalendarEvents,loadOpenShifts } from "./calendar.js";
+import { loadCalendarEvents, loadOpenShifts } from "./calendar.js";
 
 let scheduleMode = false;
 let shiftMode = false;
@@ -161,14 +161,17 @@ function closeOtherPanel(panelToKeepOpen) {
 function hideForm() {
     if (shiftsForm) {
         shiftsForm.style.display = "none";
+        document.getElementById("shiftTypeSection").style.display = "";
+        document.getElementById("shiftQuantitySection").style.display = "";
+        document.getElementById("shiftDaysSection").style.display = "";
         shiftsForm.reset();
     }
 
-     if (OpenShiftsForm) {
+    if (OpenShiftsForm) {
         OpenShiftsForm.style.display = "none";
         OpenShiftsForm.reset();
     }
-
+    
     document.getElementById("shiftType").disabled = false;
 
     if(document.getElementById("shiftQuantity")){
@@ -218,7 +221,6 @@ if (shiftsForm) {
                 document.getElementById("shiftQuantity").value
             );
         }
-
 
         // get selected days
         const shiftDays = Array.from(
@@ -791,6 +793,7 @@ window.selectShiftForScheduling = async function(shiftEvent) {
     if (currentAssignment) {
         const unassignButton = document.createElement("button");
         unassignButton.type = "button";
+        unassignButton.id = "unassgnmentBtn"
         unassignButton.textContent = "Unassign Employee";
 
         unassignButton.addEventListener("click", () => {
@@ -918,7 +921,7 @@ window.selectShiftForScheduling = async function(shiftEvent) {
 };
 
 
-function timeToMinutes(time) {
+export function timeToMinutes(time) {
     if (typeof time === "number") {
       return time * 60;
     }
@@ -1563,7 +1566,6 @@ if (createNewShiftBtn) {
         }
     });
 }
-
 
 if (postShiftButton) {
     postShiftButton.addEventListener("click", () => {

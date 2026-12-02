@@ -8,11 +8,18 @@ const currentUserID = sessionStorage.getItem("userID");
 const currentUserName = sessionStorage.getItem("Name");
 const currentTitle = sessionStorage.getItem("Title");
 
-if(currentTitle === "Manager"){
-    document.getElementById("managerLink").style.display = "block";
-    document.getElementById("postShiftButton").style.display = "block";
-    // document.getElementById("requestsLink").style.display = "block";
-  }
+if (currentTitle === "Manager") {
+    const managerLink = document.getElementById("managerLink");
+    const postShiftButton = document.getElementById("postShiftButton");
+
+    if (managerLink) {
+        managerLink.style.display = "block";
+    }
+
+    if (postShiftButton) {
+        postShiftButton.style.display = "block";
+    }
+}
 
 if (currentUserName) {
   //display the username on the home page
@@ -584,7 +591,6 @@ export async function loadCalendarEvents() {
 
   const snapshot = await getDocs(collection(db, "schedule"));
 
-
   const weekdayOffsets = {
       Sunday: 0,
       Monday: 1,
@@ -798,15 +804,14 @@ export async function loadCalendarEvents() {
 
       toggleButton.addEventListener("change", function() {
 
-
           if (window.scheduleCalendar) {
               window.scheduleCalendar.toggleView();
 
-        } else {
-            console.error("scheduleCalendar is not defined!");
-        }
-    });
-}
+          } else {
+              console.error("scheduleCalendar is not defined!");
+          }
+      });
+  }
 }
 
 //display open shifts
