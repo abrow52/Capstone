@@ -8,10 +8,18 @@ const currentUserID = sessionStorage.getItem("userID");
 const currentUserName = sessionStorage.getItem("Name");
 const currentTitle = sessionStorage.getItem("Title");
 
-if(currentTitle === "Manager"){
-    document.getElementById("managerLink").style.display = "block";
-    // document.getElementById("postShiftButton").style.display = "block";
-  }
+if (currentTitle === "Manager") {
+    const managerLink = document.getElementById("managerLink");
+    const postShiftButton = document.getElementById("postShiftButton");
+
+    if (managerLink) {
+        managerLink.style.display = "block";
+    }
+
+    if (postShiftButton) {
+        postShiftButton.style.display = "block";
+    }
+}
 
 if (currentUserName) {
   //display the username on the home page
