@@ -1131,6 +1131,7 @@ window.selectShiftForEditing = function(shiftEvent) {
             }
 
             deleteButton.textContent = "Confirm Delete";
+            deleteButton.id = "confirmDeleteShiftBtn";
             deleteOptionsShown = true;
             return;
         }

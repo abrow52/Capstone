@@ -6,7 +6,7 @@
   <link rel="stylesheet" href="css/messages.css" >
   <link rel="stylesheet" href="css/universal.css" >
   <link rel="stylesheet" href="css/requests.css">
-   <script type="module" src="js/managerRequest.js "></script>
+  <script type="module" src="js/managerRequest.js "></script>
   <script type="module" src="js/calendar.js"></script>
   <script type="module" src="js/requests.js"></script>
   <script type="module" src="js/messages.js"></script>
@@ -164,7 +164,7 @@
                       Loading your shifts...
                   </div>
               
-                  <button type="submit" id = "submitDropShift">Submit Drop Request</button>
+                  <button type="submit" id = "submitDropShift">Submit Request</button>
                   <button type="button" class="cancel-btn" id="cancelDropShift">Cancel</button>
                 </form>
                 <!-- time off -->
@@ -203,7 +203,7 @@
                       </div>
                     </div>
                   </div>
-                  <button type="submit">Submit Request</button>
+                  <button type="submit" id="submitTOReq">Submit Request</button>
                   <button type="button" class="cancel-btn" id="cancelTimeOff">Cancel</button>
                 </form>
               </div>
@@ -232,13 +232,13 @@
             </details>
           </div>
 
-            <div class="openShifts">
-                        <h5>Open Shifts
-            <div id="reqFormBtn" >
-               <button type="button" id="postShiftButton" style = "display:none;">
-                Post Shift
-                </button>
-            </div>
+          <div class="openShifts">
+                      <h5>Open Shifts
+          <div id="reqFormBtn" >
+              <button type="button" id="postShiftButton" style = "display:none;">
+              Post Shift
+              </button>
+          </div>
          </h5>
          <div class="card">
           <!-- <div class = "shiftInfo"> -->
@@ -260,7 +260,7 @@
                     <div>
                       <label for="endTime">End Time</label>
                       <input type="time" id="endTime" name="endTime" required="">
-                  </div>
+                    </div>
                   </div>
                   
                   <div class="shiftDates" id = "shiftDates">
@@ -275,12 +275,12 @@
                   </div>
               </div>
 
-              <button type="submit" class="PickUpButton">Save Shift</button>
-
-              <button type="button" id="closeShiftForm" class="PickUpButton" onclick="hideForm()">
-              <!-- <button type="button" id="closeShiftForm" class="PickUpButton"> -->
-                  Cancel
-              </button>
+              <div id="pickupBtnDiv">
+                <button type="submit" class="PickUpButton" id="pickupBtn">Save Shift</button>
+                <button type="button" id="closeShiftForm" class="PickUpButton" onclick="hideForm()">
+                    Cancel
+                </button>
+              </div>
           </form>
           </div>
          <div id="shiftList"></div> 

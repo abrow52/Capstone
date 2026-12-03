@@ -1,7 +1,4 @@
-.hidden{
-    display: none;
-}
-
+/* Dashboard layout */
 .dashboard {
     display: flex;
     flex-direction: column;
@@ -12,17 +9,16 @@
 }
 
 .dashboard-card {
+    display: flex;
+    flex-direction: row;
+    gap: 30px;
     width: 100%;
     padding: 25px;
     background-color: white;
     border-radius: 8px;
     color: black;
-    box-shadow: 0px 0px 10px 4px rgb(80, 78, 78);
-    display: flex;
-    flex-direction: row;
-    gap: 30px;
+    box-shadow: 0 0 10px 4px rgb(80, 78, 78);
 }
-
 
 .dashboard-card h2 {
     border-bottom: 1px solid rgb(64, 69, 70);
@@ -43,28 +39,40 @@
     flex: 1;
 }
 
-/* #employeeDirectorySection {
+/* Employee directory */
+#employeeDirectorySection {
     display: block;
     width: 100%;
     padding: 25px;
     background-color: white;
     border-radius: 8px;
     color: black;
-    box-shadow: 0px 0px 10px 4px rgb(80, 78, 78);
+    box-shadow: 0 0 10px 4px rgb(80, 78, 78);
 }
 
 #employeeDirectorySection h2 {
     border-bottom: 1px solid rgb(64, 69, 70);
     padding-bottom: 12px;
     margin-bottom: 20px;
-} */
+}
 
-#employeeDirectory{
+#employeeDirectory {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 20px;
 }
 
+.employee-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 20px;
+    font-size: 20px;
+    color: #333;
+}
+
+/* Individual employee cards */
 .employeeInfo {
     padding: 15px;
     margin-bottom: 12px;
@@ -93,7 +101,6 @@
     border: none;
     color: black;
     font-size: 28px;
-    /* font-weight: bold; */
     line-height: 1;
     cursor: pointer;
     padding: 0 5px;
@@ -103,20 +110,7 @@
     color: grey;
 }
 
-.availabilityDay {
-    display: grid;
-    grid-template-columns: 130px 1fr 1fr;
-    align-items: center;
-    gap: 12px;
-    padding: 12px 0;
-    border-bottom: 1px solid #ddd;
-}
-
-.availabilityDay input[type="time"] {
-    width: 100%;
-    min-width: 0;
-}
-
+/* Employee availability */
 .availability-container {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -133,82 +127,74 @@
     background-color: white;
 }
 
-.futureAvailabilityCard {
-    padding: 12px;
-    margin-bottom: 15px;
-    border: 1px solid #ddd;
-    border-radius: 6px;
-    background-color: #f8f9fa;
+.availabilityDay {
+    display: grid;
+    grid-template-columns: 0.8fr 1fr 1fr;
+    align-items: end;
+    gap: 15px;
+    padding: 15px 0;
+    border-bottom: 1px solid #e2e5e9;
 }
 
-#changePassDiv {
-    width: 100%;
-    max-width: 450px;
-    margin-top: 20px;
-}
-
-#changePassDiv input {
-    display: block;
-    width: 100%;
-    margin-bottom: 10px;
-}
-
-.employeeAvailability {
-    margin-top: 15px;
-    padding-top: 10px;
-    border-top: 1px solid #ddd;
-}
-
-.employeeAvailability summary {
+.availabilityDay > label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #444;
+    margin: 0;
+    padding-bottom: 9px;
     cursor: pointer;
-    font-weight: bold;
-    padding: 8px 0;
 }
 
-.employeeAvailabilityContent {
-    padding: 10px;
+.availabilityDay input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    accent-color: #2196F3;
+    cursor: pointer;
 }
 
-.employeeAvailabilityContent h6 {
-    margin-top: 10px;
-    font-weight: bold;
+.availabilityDay > div {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
 }
 
-.employeeFutureAvailability {
-    border-top: 1px solid #eee;
-    padding: 10px 0;
+.availabilityDay > div label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #555;
+    margin: 0;
 }
 
-/* #employeeDirectorySection {
-    display: block;
+.availabilityDay input[type="time"] {
     width: 100%;
-    padding: 25px;
-    background-color: white;
+    min-width: 0;
+    padding: 9px 10px;
+    border: 1px solid #d5dbe1;
     border-radius: 8px;
-    color: black;
-    box-shadow: 0px 0px 10px 4px rgb(80, 78, 78);
+    background: white;
+    color: #333;
+    font-size: 14px;
+    box-sizing: border-box;
+    outline: none;
 }
 
-#employeeDirectorySection h2 {
-    border-bottom: 1px solid rgb(64, 69, 70);
-    padding-bottom: 12px;
-    margin-bottom: 20px;
-} */
-
-@media (max-width: 768px) {
-    .availability-container {
-        grid-template-columns: 1fr;
-    }
+.availabilityDay input[type="time"]:focus {
+    border-color: #2196F3;
+    box-shadow: 0 0 4px rgba(33, 150, 243, 0.25);
 }
 
-@media (max-width: 600px) {
-    .availabilityDay {
-        grid-template-columns: 1fr 1fr;
-    }
+.availabilityDay input[type="time"]:disabled {
+    background-color: #f3f4f6;
+    color: #999;
+    cursor: not-allowed;
+}
 
-    .availabilityDay label {
-        grid-column: 1 / -1;
-    }
+#availabilityDays {
+    width: 100%;
+    margin-top: 15px;
 }
 
 /* Availability form */
@@ -218,7 +204,6 @@
     border-radius: 12px;
 }
 
-/* Effective start date */
 #availabilityForm .form-label {
     display: block;
     font-size: 14px;
@@ -250,136 +235,52 @@
     color: #777 !important;
 }
 
-/* Availability section */
-#availabilityDays {
-    width: 100%;
+/* Future availability */
+.futureAvailabilityCard {
+    padding: 12px;
+    margin-bottom: 15px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background-color: #f8f9fa;
+}
+
+.employeeAvailability {
     margin-top: 15px;
+    padding-top: 10px;
+    border-top: 1px solid #ddd;
 }
 
-/* Individual weekday row */
-.availabilityDay {
-    display: grid;
-    grid-template-columns: 0.8fr 1fr 1fr;
-    align-items: end;
-    gap: 15px;
-    padding: 15px 0;
-    border-bottom: 1px solid #e2e5e9;
-}
-
-/* Day checkbox and name */
-.availabilityDay > label {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 14px;
-    font-weight: 500;
-    color: #444;
-    margin: 0;
-    padding-bottom: 9px;
+.employeeAvailability summary {
     cursor: pointer;
+    font-weight: bold;
+    padding: 8px 0;
 }
 
-/* Checkbox color */
-.availabilityDay input[type="checkbox"] {
-    width: 17px;
-    height: 17px;
-    accent-color: #2196F3;
-    cursor: pointer;
+.employeeAvailabilityContent {
+    padding: 10px;
 }
 
-/* Start and End containers */
-.availabilityDay > div {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
+.employeeAvailabilityContent h6 {
+    margin-top: 10px;
+    font-weight: bold;
 }
 
-/* Start and End labels */
-.availabilityDay > div label {
-    font-size: 13px;
-    font-weight: 600;
-    color: #555;
-    margin: 0;
+.employeeFutureAvailability {
+    border-top: 1px solid #eee;
+    padding: 10px 0;
 }
 
-/* Time inputs */
-.availabilityDay input[type="time"] {
+/* Password change */
+#changePassDiv {
     width: 100%;
-    padding: 9px 10px;
-    border: 1px solid #d5dbe1;
-    border-radius: 8px;
-    background: white;
-    color: #333;
-    font-size: 14px;
-    box-sizing: border-box;
-    outline: none;
+    max-width: 450px;
+    margin-top: 20px;
 }
 
-/* Focused time inputs */
-.availabilityDay input[type="time"]:focus {
-    border-color: #2196F3;
-    box-shadow: 0 0 4px rgba(33, 150, 243, 0.25);
-}
-
-/* Disabled time inputs */
-.availabilityDay input[type="time"]:disabled {
-    background-color: #f3f4f6;
-    color: #999;
-    cursor: not-allowed;
-}
-
-/* Effective start date */
-#availabilityForm .form-label {
-    font-size: 14px;
-    font-weight: 600;
-    color: #444;
-}
-
-#availabilityStartDate {
-    border: 1px solid #d5dbe1;
-    border-radius: 8px;
-    padding: 10px 12px;
-    font-size: 14px;
-    box-shadow: none;
-}
-
-#availabilityStartDate:focus {
-    border-color: #2196F3;
-    box-shadow: 0 0 4px rgba(33, 150, 243, 0.25);
-}
-
-/* Helper text */
-#availabilityForm .text-muted {
-    font-size: 12px;
-    color: #777 !important;
-}
-
-/* Employee section */
-#employeeDirectorySection {
+#changePassDiv input {
     display: block;
     width: 100%;
-    padding: 25px;
-    background-color: white;
-    border-radius: 8px;
-    color: black;
-    box-shadow: 0px 0px 10px 4px rgb(80, 78, 78);
-}
-
-#employeeDirectorySection h2 {
-    border-bottom: 1px solid rgb(64, 69, 70);
-    padding-bottom: 12px;
-    margin-bottom: 20px;
-}
-
-/* Section heading */
-.employee-section-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 15px;
-    margin-bottom: 20px;
-    font-size: 20px;
-    color: #333;
+    margin-bottom: 10px;
 }
 
 /* Add employee form */
@@ -388,7 +289,6 @@
     margin: 20px 0;
 }
 
-/* Form labels */
 #addUserForm .form-label {
     display: block;
     font-size: 14px;
@@ -397,7 +297,6 @@
     margin-bottom: 7px;
 }
 
-/* Form inputs */
 #addUserForm .form-control {
     padding: 10px 12px;
     border: 1px solid #d5dbe1;
@@ -407,20 +306,17 @@
     color: #333;
 }
 
-/* Input focus */
 #addUserForm .form-control:focus {
     border-color: #2196F3;
     box-shadow: 0 0 4px rgba(33, 150, 243, 0.25);
 }
 
-/* Buttons */
 .employeeFormButtons {
     display: flex;
     gap: 10px;
     margin-top: 20px;
 }
 
-/* Button styling */
 #addEmployeeBtn,
 .employeeFormButtons button {
     border-radius: 8px;
@@ -431,9 +327,44 @@
     cursor: pointer;
 }
 
-/* Button hover */
 #addEmployeeBtn:hover,
 .employeeFormButtons button:hover {
     background: #2196F3;
     color: white;
+}
+
+#updatePassword{
+    background: #f1f1f1;
+    color: black;
+    padding: 8px 15px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+#updatePassword:hover, #saveAvailability:hover, #addEmployeeSubmitBtn:hover{
+    background-color: rgba(153, 198, 109, 1);
+    color: white;
+}
+
+#cancelAvailabilityEdit:hover, #cancelAddUserBtn:hover{
+    background-color: #9b59b6;
+    color: white;
+}
+
+/* Responsive dashboard */
+@media (max-width: 768px) {
+    .availability-container {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .availabilityDay {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .availabilityDay label {
+        grid-column: 1 / -1;
+    }
 }

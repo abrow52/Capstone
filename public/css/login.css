@@ -1,9 +1,10 @@
-body{
+body {
     height: 100vh;
-    background-image: linear-gradient(to bottom, rgba(255,0,0,0), rgb(0, 217, 255), rgb(170, 99, 237));
+    background-image: linear-gradient(to bottom,rgba(255, 0, 0, 0), rgb(0, 217, 255), rgb(170, 99, 237));
+
 }
 
-#loginBtn{
+#loginBtn {
     border-radius: 8px;
     padding: 9px 8px;
     background: #f1f1f1;
@@ -12,9 +13,7 @@ body{
     cursor: pointer;
 }
 
-#loginBtn:hover{
-    color: black;
-    /* background-color: rgb(236, 231, 77); */
-    border: none;
-    background-color: rgba(153, 198, 109, 1);
+#loginBtn:hover {
+    background-color: #2196F3;
+    color: white;
 }
