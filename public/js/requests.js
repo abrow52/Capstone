@@ -2,26 +2,24 @@
 
 import { db } from "./firebase.js";
 import {collection, doc, setDoc, getDocs, getDoc, where, query, addDoc, deleteDoc, writeBatch} from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
-
 import { loadOpenShifts } from "./calendar.js";
-import { formatShiftTime, timeToMinutes } from "./shifts.js";
+import { formatShiftTime, timeToMinutes, weekdays, getMinimumRequestDate, isRequestDateValid } from "./utilities.js";
 import { ManagerloadShiftRequests } from "./managerRequest.js";
 
 const currentUserID = sessionStorage.getItem("userID");
 const currentUserName = sessionStorage.getItem("Name");
 const currentTitle = sessionStorage.getItem("Title");
 
-export async function loadUserRequests() {
+//format how the timeOff reqs are displayed
+function formatRequestDate(dateString) {
+    if (!dateString) return "N/A";
 
-    const weekdays = [
-        "Sunday",
-        "Monday",
-        "Tuesday",
-        "Wednesday",
-        "Thursday",
-        "Friday",
-        "Saturday"
-    ];
+    const [year, month, day] = dateString.split("-");
+
+    return `${month}/${day}/${year}`;
+}
+
+export async function loadUserRequests() {
 
     const currentUserID = sessionStorage.getItem("userID");
 
@@ -55,8 +53,6 @@ export async function loadUserRequests() {
             return;
         }
 
-        // snapshot.forEach((requestDoc) => {
-        //     const request = requestDoc.data();
         let approvedCount = 0;
         let deniedCount = 0;
 
@@ -83,13 +79,40 @@ export async function loadUserRequests() {
             requestCard.classList.add("request-card");
 
             if (request.reqType === "dropShift") {
-                const details = document.createElement("p");
+                const heading = document.createElement("p");
+                heading.textContent = "Drop Shift";
+
+                const dates = document.createElement("p");
+                dates.textContent = "Date: " + (request.Date || "N/A");
+
+                const times = document.createElement("p");
+                times.textContent =
+                    "Time: " +
+                    (formatShiftTime(request.StartTime) || "N/A") +
+                    " to " +
+                    (formatShiftTime(request.EndTime) || "N/A");
+
+                requestCard.appendChild(heading);
+                requestCard.appendChild(dates);
+                requestCard.appendChild(times);
             
-                details.textContent =
-                    `Drop Shift: ${request.Date} — ` +
-                    `${formatShiftTime(request.StartTime)} to ${formatShiftTime(request.EndTime)}`;
-            
-                requestCard.appendChild(details);
+            } else if (request.reqType === "pickupShift") {
+                const heading = document.createElement("p");
+                heading.textContent = "Pickup Shift";
+
+                const dates = document.createElement("p");
+                dates.textContent = "Date: " + (request.Date || "N/A");
+
+                const times = document.createElement("p");
+                times.textContent =
+                    "Time: " +
+                    (formatShiftTime(request.StartTime) || "N/A") +
+                    " to " +
+                    (formatShiftTime(request.EndTime) || "N/A");
+
+                requestCard.appendChild(heading);
+                requestCard.appendChild(dates);
+                requestCard.appendChild(times);
             
             } else if (request.reqType === "availabilityChange"){
                 const heading = document.createElement("p");
@@ -127,8 +150,11 @@ export async function loadUserRequests() {
             
                 const dates = document.createElement("p");
                 dates.textContent =
-                    "Dates: " + (request.startDate || "N/A") +
-                    " to " + (request.endDate || "N/A");
+                    "Date: " +
+                    formatRequestDate(request.startDate) +
+                    (request.endDate && request.endDate !== request.startDate
+                        ? " to " + formatRequestDate(request.endDate)
+                        : "");
                 
                 const times = document.createElement("p");
                 if (!request.StartTime && !request.EndTime){
@@ -138,10 +164,6 @@ export async function loadUserRequests() {
                     "Time: " + (formatShiftTime(request.StartTime) || "N/A") +
                     " to " + (formatShiftTime(request.EndTime) || "N/A");
                 }
-                // times.textContent =
-                //     "Time: " + (formatShiftTime(request.StartTime) || "N/A") +
-                //     " to " + (formatShiftTime(request.EndTime) || "N/A");
-                
             
                 requestCard.appendChild(leaveType);
                 requestCard.appendChild(dates);
@@ -180,6 +202,21 @@ export async function loadUserRequests() {
 
 
 const reqTimeOffForm = document.getElementById("reqTimeOffForm");
+
+const startDateInput = document.getElementById("startDate");
+const endDateInput = document.getElementById("endDate");
+
+startDateInput.min = getMinimumRequestDate();
+endDateInput.min = getMinimumRequestDate();
+
+startDateInput.addEventListener("change", () => {
+    endDateInput.min = startDateInput.value || getMinimumRequestDate();
+
+    if (endDateInput.value && endDateInput.value < endDateInput.min) {
+        endDateInput.value = "";
+    }
+});
+
 //time off
 reqTimeOffForm.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -201,13 +238,13 @@ reqTimeOffForm.addEventListener("submit", async (event) => {
         return;
     }
 
-    if (endDate < startDate) {
-        alert("The end date cannot be before the start date.");
+    if (!isRequestDateValid(startDate)) {
+        alert("Time-off requests must be submitted at least 14 days in advance.");
         return;
     }
-
-    if (startTime && endTime && endTime <= startTime) {
-        alert("The end time must be later than the start time.");
+    
+    if (endDate < startDate) {
+        alert("The end date cannot be before the start date.");
         return;
     }
 
@@ -296,7 +333,7 @@ function isPastShift(dateString, endTime) {
     if (!shiftEndMinutes) return false;
 
     const shiftEnd = new Date(shiftDate);
-    shiftEnd.setHours(shiftEndMinutes.hours, shiftEndMinutes.minutes, 0, 0);
+    shiftEnd.setHours(Math.floor(shiftEndMinutes / 60), shiftEndMinutes % 60, 0, 0);
 
     return shiftEnd <= now;
 }
@@ -316,16 +353,6 @@ async function loadEmployeeShifts() {
         const scheduleSnapshot = await getDocs(
             collection(db, "schedule")
         );
-
-        const weekdays = [
-            "Sunday",
-            "Monday",
-            "Tuesday",
-            "Wednesday",
-            "Thursday",
-            "Friday",
-            "Saturday"
-        ];
 
         const employeeRef = doc(db, "userInfo", userID);
 
@@ -378,7 +405,11 @@ async function loadEmployeeShifts() {
                         continue;
                     }
 
-                    // Only show shifts assigned to this employee.
+                    // Only show shifts assigned to this employee
+                    if (slot.Associate.path !== employeeRef.path) {
+                        continue;
+                    }
+
                     if (slot.Associate.path !== employeeRef.path) {
                         continue;
                     }
@@ -434,6 +465,7 @@ async function loadEmployeeShifts() {
             "Unable to load your assigned shifts.";
     }
 }
+
 
 //add check to only display shifts that are already requested to be dropped
 function displayEmployeeShifts() {
@@ -495,7 +527,7 @@ dropShiftForm.addEventListener("submit", async (event) => {
     }
 
     try {
-        // Check whether this shift is already in OpenShifts.
+        // Check whether this shift is already in OpenShifts
         const existingOpenShift = await getDocs(
             query(
                 collection(db, "OpenShifts"),
@@ -504,12 +536,12 @@ dropShiftForm.addEventListener("submit", async (event) => {
             )
         );
     
-        // Create references for the new documents.
+        // Create references for the new docs
         const requestRef = doc(collection(db, "Requests")); //appears on home page 
     
         const batch = writeBatch(db);
     
-        // Save the employee's drop request.
+        // Save the employee's drop request
         batch.set(requestRef, {
             reqType: "dropShift",
             UserID: userID,
@@ -521,18 +553,6 @@ dropShiftForm.addEventListener("submit", async (event) => {
             EndTime: selectedShift.endTime,
             submittedAt: new Date()
         });
-    
-        // make the shift visible in Open Shifts immediately. (manager can approve a drop req w/o someone picking it up)
-        // avoid creating duplicate OpenShifts entries.
-        // if (existingOpenShift.empty) {
-        //     const openShiftRef = doc(collection(db, "OpenShifts"));
-    
-        //     batch.set(openShiftRef, {
-        //         Date: selectedShift.date,
-        //         shiftID: selectedShift.shiftRef
-        //     });
-        // }
-    
 
         // Save both changes together.
         await batch.commit();
@@ -599,6 +619,9 @@ container.addEventListener("click", async function(event) {
 
             button.disabled = true;
             button.textContent = "Requested";
+
+            await loadUserRequests();
+            await loadOpenShifts();
 
         } catch (error) {
 

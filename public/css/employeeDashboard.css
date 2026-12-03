@@ -91,16 +91,16 @@
 .deleteEmployeeBtn {
     background: none;
     border: none;
-    color: #dc3545;
+    color: black;
     font-size: 28px;
-    font-weight: bold;
+    /* font-weight: bold; */
     line-height: 1;
     cursor: pointer;
     padding: 0 5px;
 }
 
 .deleteEmployeeBtn:hover {
-    color: #a71d2a;
+    color: grey;
 }
 
 .availabilityDay {

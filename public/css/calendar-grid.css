@@ -167,8 +167,18 @@
  color: rgba(255, 255, 255, .3);
 }
 
+
 .day.today {
   color: rgba(156, 202, 235, 1);
+}
+
+.day.today .day-number {
+  /* color: rgba(156, 202, 235, 1); */
+  color: #368ac5;
+}
+
+.day.today .calendar-event-name {
+  color: #111827;
 }
 
 .day-name {
@@ -230,15 +240,13 @@
   overflow-wrap: anywhere;
 }
 
-.blue { background: rgba(156, 202, 235, 1); }
+.blue { background: rgb(90, 192, 229); }
 .orange { background: rgba(247, 167, 0, 1); }
 .green { background: rgba(153, 198, 109, 1); }
 .yellow { background: rgba(249, 233, 0, 1); }
 
 .details {
     grid-column: 1/-1;
-    /* position: relative;
-    flex: 0 0 100%; */
     width: 100%;
     height: 75px;
     background: rgba(156, 202, 235, 1);

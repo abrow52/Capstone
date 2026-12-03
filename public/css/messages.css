@@ -141,17 +141,17 @@ h5{
     top: 8px;
     right: 8px;
     background: transparent;
-    color: #dc3545;
+    color: black;
     border: none;
     font-size: 24px;
-    font-weight: bold;
+    /* font-weight: bold; */
     line-height: 1;
     padding: 2px 6px;
     cursor: pointer;
 }
 
 .deleteMessageBtn:hover {
-    color: #a71d2a;
+    color: gray;
     transform: scale(1.15);
 }
 

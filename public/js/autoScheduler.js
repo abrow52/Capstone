@@ -1,8 +1,8 @@
 //automatic schedule generation
 
 import { db } from "./firebase.js";
-
 import {collection, getDocs} from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
+import { timeToMinutes, hasApprovedTimeOff, weekdays } from "./utilities.js";
 
 const generateScheduleBtn = document.getElementById("generateScheduleBtn");
 const autoSchedulePanel = document.getElementById("autoSchedulePanel");
@@ -80,76 +80,12 @@ async function loadAutoScheduleData() {
     };
 }
 
-
-const weekdays = [
-    "Sunday",
-    "Monday",
-    "Tuesday",
-    "Wednesday",
-    "Thursday",
-    "Friday",
-    "Saturday"
-];
-
 function getDocumentId(reference) {
     if (!reference) return null;
 
     return reference.id ||
         reference.path?.split("/").pop() ||
         null;
-}
-
-function timeToMinutes(time) {
-    if (typeof time === "number") {
-        return time * 60;
-    }
-
-    if (typeof time === "string") {
-        const [hours, minutes = "0"] = time.split(":");
-
-        return Number(hours) * 60 + Number(minutes);
-    }
-
-    return NaN;
-}
-
-//slightly different than the one if shifts.js
-function hasApprovedTimeOff(records, employeeID, shiftEvent) {
-    const shiftStart = timeToMinutes(shiftEvent.shiftStart);
-    const shiftEnd = timeToMinutes(shiftEvent.shiftEnd);
-
-    return (records || []).some(record => {
-        if (record.Approved !== true) return false;
-
-        // match time off with employees
-        if (getDocumentId(record.id) !== employeeID) {
-            return false;
-        }
-
-        const startDate = record.StartDayTime;
-        const endDate = record.EndDayTime;
-
-        if (!startDate || !endDate) return false;
-
-        if (shiftEvent.date < startDate || shiftEvent.date > endDate) {
-            return false;
-        }
-
-        // no time means full day off
-        if (!record.StartTime || !record.EndTime) {
-            return true;
-        }
-
-        const timeOffStart = timeToMinutes(record.StartTime);
-        const timeOffEnd = timeToMinutes(record.EndTime);
-
-        if (!Number.isFinite(timeOffStart) || !Number.isFinite(timeOffEnd)) {
-            return true;
-        }
-
-        return shiftStart < timeOffEnd &&
-               timeOffStart < shiftEnd;
-    });
 }
 
 function getShiftHours(shift) {
@@ -442,7 +378,7 @@ function getEmployeesAvailableForShift(data, employeePriority, shiftEvent) {
         }
 
         // check timeOff for employees to exclude
-        if (hasApprovedTimeOff(data.timeOff, employee.employeeID, shiftEvent)) {
+        if (hasApprovedTimeOff(employee.employeeID, shiftEvent, data.timeOff)) {
             continue;
         }
 
@@ -527,53 +463,6 @@ function buildAutoSchedulePlan(
             assignment.date === shift.date
         );
     }
-    // function hasConflict(employeeID, shift) {
-    //     const assignmentsToCheck = [
-    //         ...fixedAssignments,
-    //         ...plannedAssignments
-    //     ];
-
-    //     return assignmentsToCheck.some(assignment => {
-    //         if (
-    //             assignment.employeeID !== employeeID ||
-    //             assignment.date !== shift.date
-    //         ) {
-    //             return false;
-    //         }
-
-    //         const existingShift = shiftLookup.get(assignment.shiftID);
-
-    //         if (!existingShift?.ShiftTime) {
-    //             return false;
-    //         }
-
-    //         const existingStart = timeToMinutes(
-    //             existingShift.ShiftTime.StartTime
-    //         );
-    //         const existingEnd = timeToMinutes(
-    //             existingShift.ShiftTime.EndTime
-    //         );
-
-    //         const proposedStart = timeToMinutes(shift.shiftStart);
-    //         const proposedEnd = timeToMinutes(shift.shiftEnd);
-
-    //         if (
-    //             !Number.isFinite(existingStart) ||
-    //             !Number.isFinite(existingEnd) ||
-    //             !Number.isFinite(proposedStart) ||
-    //             !Number.isFinite(proposedEnd)
-    //         ) {
-    //             return false;
-    //         }
-
-    //         return autoShiftsOverlap(
-    //             existingStart,
-    //             existingEnd,
-    //             proposedStart,
-    //             proposedEnd
-    //         );
-    //     });
-    // }
 
     // fill in shifts with the smallest number of available employees
     const shiftsToPlan = [...shiftEligibility].sort((a, b) => {

@@ -1,9 +1,10 @@
-import { db } from "./firebase.js";
+//the employee dashbord
 
+import { db, auth } from "./firebase.js";
 import {collection, getDocs, getDoc, query, where, addDoc, updateDoc, deleteDoc, doc, Timestamp} from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
-
-import { formatShiftTime } from "./shifts.js";
-import { deleteEmployee } from "./deleteUser.js";
+import { formatShiftTime, weekdays, getMinimumRequestDate, isRequestDateValid } from "./utilities.js";
+import { deleteEmployee } from "./users.js";
+import {EmailAuthProvider, reauthenticateWithCredential, updatePassword} from "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
 
 const currentUserID = sessionStorage.getItem("userID");
 const currentTitle = sessionStorage.getItem("Title");
@@ -71,10 +72,6 @@ async function loadDashboard() {
             currentContactDocID = contactDoc.id;
             currentContactInfo = contactDoc.data();
         }
-
-        console.log("Logged-in user document ID:", currentUserDocID);
-        console.log("Matching contact records:", matchingContacts.length);
-        console.log("Current contact information:", currentContactInfo);
 
         // get users availability
         const [availabilityStringSnapshot, availabilityRefSnapshot] =
@@ -332,18 +329,25 @@ if (changePasswordForm) {
         event.preventDefault();
 
         try {
-            const currentPassword = document.getElementById("currentPassword").value;
-            const newPassword = document.getElementById("newPassword").value;
-            const confirmPassword = document.getElementById("confirmPassword").value;
+            const currentPassword =
+                document.getElementById("currentPassword").value;
 
-            // check that user exists
-            if (!currentUserID) {
-                alert("Could not identify the logged-in user. Please log in again.");
+            const newPassword =
+                document.getElementById("newPassword").value;
+
+            const confirmPassword =
+                document.getElementById("confirmPassword").value;
+
+            // get the current user
+            const authenticatedUser = auth.currentUser;
+
+            if (!authenticatedUser) {
+                alert("You are not logged in. Please log in again.");
                 return;
             }
 
-            if (currentPassword !== currentUserInfo.Password) {
-                alert("Your current password is incorrect.");
+            if (!currentPassword || !newPassword || !confirmPassword) {
+                alert("Please complete all password fields.");
                 return;
             }
 
@@ -352,19 +356,24 @@ if (changePasswordForm) {
                 return;
             }
 
-            if (!newPassword.trim()) {
-                alert("Please enter a new password.");
+            if (newPassword.length < 6) {
+                alert("Your new password must be at least 6 characters.");
                 return;
             }
 
-            await updateDoc(
-                doc(db, "userInfo", currentUserID),
-                {
-                    Password: newPassword
-                }
+            //verify password
+            const credential = EmailAuthProvider.credential(
+                authenticatedUser.email,
+                currentPassword
             );
 
-            currentUserInfo.Password = newPassword;
+            await reauthenticateWithCredential(
+                authenticatedUser,
+                credential
+            );
+
+            // update the password
+            await updatePassword(authenticatedUser, newPassword);
 
             changePasswordForm.reset();
 
@@ -372,11 +381,20 @@ if (changePasswordForm) {
 
         } catch (error) {
             console.error("Password update error:", error);
-            alert("Unable to update password: " + error.message);
+
+            if (error.code === "auth/wrong-password" ||
+                error.code === "auth/invalid-credential") {
+                alert("Your current password is incorrect.");
+            } else if (error.code === "auth/weak-password") {
+                alert("Your new password is too weak.");
+            } else if (error.code === "auth/requires-recent-login") {
+                alert("Please log out and log back in before changing your password.");
+            } else {
+                alert("Unable to update password: " + error.message);
+            }
         }
     });
 }
-
 
 editMyPassBtn.addEventListener("click", () => {
     changePassDiv.classList.toggle('hidden');
@@ -475,9 +493,6 @@ async function loadEmployeeDirectory() {
         getDocs(availabilityCollection)
     ]);
 
-    console.log("Total user documents:", usersSnapshot.size);
-    console.log("Total contact documents:", contactsSnapshot.size);
-
     // match doc ids
     const contactsByUserID = new Map();
 
@@ -537,33 +552,21 @@ async function loadEmployeeDirectory() {
         const card = document.createElement("div");
         card.className = "employeeInfo";
 
-        // const heading = document.createElement("h5");
-        // heading.textContent = employee.Name || "Unnamed Employee";
         const header = document.createElement("div");
         header.className = "employeeInfoHeader";
 
         const heading = document.createElement("h5");
         heading.textContent = employee.Name || "Unnamed Employee";
 
-        // const employeeName = document.createElement("h5");
-        // employeeName.textContent = employee.Name || "Unnamed Employee";
-
         const deleteButton = document.createElement("button");
         deleteButton.type = "button";
         deleteButton.className = "deleteEmployeeBtn";
         deleteButton.textContent = "×";
         deleteButton.title = "Delete employee";
-        // deleteButton.setAttribute(
-        //     "aria-label",
-        //     `Delete ${employee.Name || "employee"}`
-        // );
 
         deleteButton.addEventListener("click", async (event) => {
             event.stopPropagation();
 
-            // const confirmed = confirm(
-            //     `Are you sure you want to permanently delete ${employee.Name || "this employee"}? This will also delete their associated records. This action cannot be undone.`
-            // );
             const confirmed = confirm(
                 `Are you sure you want to permanently delete ${employee.Name}? ` +
                 "Their contact information, availability, requests, and " +
@@ -637,16 +640,6 @@ async function loadEmployeeDirectory() {
 
 //availability
 
-const weekdays = [
-    "Monday",
-    "Tuesday",
-    "Wednesday",
-    "Thursday",
-    "Friday",
-    "Saturday",
-    "Sunday"
-];
-
 function createAvailabilityInputs() {
     const container = document.getElementById("availabilityDays");
 
@@ -691,11 +684,7 @@ function createAvailabilityInputs() {
     });
 
     //must go into affect 2 weeks out
-    const minDate = new Date();
-    minDate.setDate(minDate.getDate() + 14);
-
-    document.getElementById("availabilityStartDate").min =
-        formatDateForInput(minDate);
+    document.getElementById("availabilityStartDate").min = getMinimumRequestDate();
 }
 
 function formatDateForInput(date) {
@@ -837,11 +826,7 @@ editAvailabilityBtn.addEventListener("click", () => {
         end.value = times?.EndTime || "";
     });
 
-    const minDate = new Date();
-    minDate.setDate(minDate.getDate() + 14);
-
-    document.getElementById("availabilityStartDate").min =
-        formatDateForInput(minDate);
+    document.getElementById("availabilityStartDate").min = getMinimumRequestDate();
 
     availabilityForm.style.display = "block";
     editAvailabilityBtn.style.display = "none";
@@ -867,19 +852,15 @@ availabilityForm.addEventListener("submit", async (event) => {
             return;
         }
 
-        const [year, month, day] = selectedDate.split("-").map(Number);
-
-        const effectiveDate = new Date(year, month - 1, day);
-        effectiveDate.setHours(0, 0, 0, 0);
-
-        const minimumDate = new Date();
-        minimumDate.setHours(0, 0, 0, 0);
-        minimumDate.setDate(minimumDate.getDate() + 14);
-
-        if (effectiveDate < minimumDate) {
+        if (!isRequestDateValid(selectedDate)) {
             alert("Your availability must start at least 14 days from today.");
             return;
         }
+        
+        const [year, month, day] = selectedDate.split("-").map(Number);
+        
+        const effectiveDate = new Date(year, month - 1, day);
+        effectiveDate.setHours(0, 0, 0, 0);
 
         const dayTimeAvail = {};
 

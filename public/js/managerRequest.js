@@ -1,26 +1,16 @@
 //manager interactions with requests
 
 import { db } from "./firebase.js";
-
 import {collection, getDocs, updateDoc, doc, addDoc, deleteDoc, getDoc, writeBatch} from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
-import { formatTime } from "./calendar.js";
+import { formatShiftTime, weekdays } from "./utilities.js";
 import { loadUserRequests } from "./requests.js";
 
 //logged-in user information
-const currentUserID = sessionStorage.getItem("userID");
-const currentUserName = sessionStorage.getItem("Name");
-const currentTitle = sessionStorage.getItem("Title");
+// const currentUserID = sessionStorage.getItem("userID");
+// const currentUserName = sessionStorage.getItem("Name");
+// const currentTitle = sessionStorage.getItem("Title");
 
 export async function ManagerloadShiftRequests() {
-    const weekdays = [
-        "Sunday",
-        "Monday",
-        "Tuesday",
-        "Wednesday",
-        "Thursday",
-        "Friday",
-        "Saturday"
-    ];
 
     const pendingDiv = document.getElementById("pendingReqs");
     const approvedDiv = document.getElementById("approvedReqs");
@@ -77,7 +67,7 @@ export async function ManagerloadShiftRequests() {
                 "Time: All Day";
         } else {
             card.querySelector(".requestTime").textContent =
-                "Time: " + formatTime(request.StartTime) + " - " + formatTime(request.EndTime);
+                "Time: " + formatShiftTime(request.StartTime) + " - " + formatShiftTime(request.EndTime);
         }
 
         card.querySelector(".requestStatus").textContent =
@@ -102,7 +92,7 @@ export async function ManagerloadShiftRequests() {
                     return `${day}: Unavailable`;
                 }
 
-                return `${day}: ${formatTime(times.StartTime)} - ${formatTime(times.EndTime)}`;
+                return `${day}: ${formatShiftTime(times.StartTime)} - ${formatShiftTime(times.EndTime)}`;
             }).join("\n");
 
             card.querySelector(".requestName").textContent =
@@ -127,8 +117,8 @@ export async function ManagerloadShiftRequests() {
                 "Date: " + (request.Date || "Unknown");
 
             card.querySelector(".requestTime").textContent =
-                "Time: " + formatTime(request.StartTime) +
-                " - " + formatTime(request.EndTime);
+                "Time: " + formatShiftTime(request.StartTime) +
+                " - " + formatShiftTime(request.EndTime);
 
             card.querySelector(".requestStatus").textContent =
                 "Status: " + request.Status;
