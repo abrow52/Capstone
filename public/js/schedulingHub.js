@@ -380,7 +380,7 @@ if (openShiftsForm) {
                 where("ShiftTime.StartTime", "==", startTime),
                 where("ShiftTime.EndTime", "==", endTime),
                 where("ShiftDate.StartDate", "==", startDate),
-                where("ShiftDate.EndDate", "==", endDate)
+                where("ShiftDate.EndDate", "==", endDate || null)
             );
 
             const shiftsSnapshot = await getDocs(shiftsQuery);
