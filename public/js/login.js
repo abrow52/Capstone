@@ -1,7 +1,10 @@
 // Login JS
 import { db } from "./firebase.js";
-import {collection, getDocs, getDoc, doc} from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
+import { collection, getDocs, getDoc, doc } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
+// 1. Import Firebase Authentication SDK
+import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
 
+const auth = getAuth(); // Initialize Auth
 const loginForm = document.getElementById("login");
 const error = document.getElementById("error");
 
@@ -13,7 +16,6 @@ loginForm.addEventListener("submit", async (event) => {
 
     try {
         const contactSnapshot = await getDocs(collection(db, "EmployeeContact"));
-
         let loggedIn = false;
 
         for (const contactDoc of contactSnapshot.docs) {
@@ -23,9 +25,7 @@ loginForm.addEventListener("submit", async (event) => {
                 continue;
             }
 
-            // Get the linked userInfo document ID
             let userDocID;
-
             if (typeof contact.id === "string") {
                 userDocID = contact.id;
             } else if (contact.id && contact.id.id) {
@@ -35,17 +35,7 @@ loginForm.addEventListener("submit", async (event) => {
                 continue;
             }
 
-            // Retrieve the employee's userInfo document
-            console.log("LOGIN DEBUG VERSION 123");
-            console.log("User document ID:", userDocID);
-            console.log("User document ID type:", typeof userDocID);
-            
             const userReference = doc(db, "userInfo", userDocID);
-            
-            console.log("Document reference:", userReference);
-            console.log("Reference type:", userReference?.type);
-            console.log("Reference path:", userReference?.path);
-            
             const userDoc = await getDoc(userReference);
 
             if (!userDoc.exists()) {
@@ -55,18 +45,33 @@ loginForm.addEventListener("submit", async (event) => {
 
             const user = userDoc.data();
 
-            // Check password
-            if (user.Password === password) {
-                loggedIn = true;
+            // 2. Reconstruct the placeholder email generated in the migration
+            const migratedEmail = user.Email || `user${user.UserID || userDoc.id}@capstone.local`;
+            
+            // 3. Reconstruct the padded password
+            let paddedPassword = password;
+            if (paddedPassword.length < 6) {
+                paddedPassword = paddedPassword.padEnd(6, "0"); // Matches "admin" -> "admin0"
+            }
 
+            try {
+                // 4. Authenticate securely using Firebase Authentication
+                const userCredential = await signInWithEmailAndPassword(auth, migratedEmail, paddedPassword);
+                const authenticatedUser = userCredential.user;
+
+                loggedIn = true;
                 error.style.display = "none";
 
                 sessionStorage.setItem("userID", userDocID);
                 sessionStorage.setItem("Name", user.Name);
                 sessionStorage.setItem("Title", user.Title);
+                sessionStorage.setItem("userUID", authenticatedUser.uid); // Save the secure UID
 
                 window.location.href = "AssociateIndex.html";
                 return;
+                
+            } catch (authError) {
+                console.warn("Auth verification failed for this record:", authError.message);
             }
         }
 
