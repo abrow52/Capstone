@@ -1,37 +1,22 @@
-/* .openShifts {
-    width: 400px;
-    height: 400px;
-    margin: -5px auto 30px;
-    padding: 20px;
-    background-color: white;
-    border-radius: 8px;
-    color: black;
-    min-height: 150px;
-    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.5);
-} */
-
-/* .openShifts h5{
-  border-bottom: 1px solid rgb(64, 69, 70);
-  padding-bottom: 10px;
-} */
-
-.shiftInfo{
-  display:flex;
+/* Open shift information */
+.shiftInfo {
+  display: flex;
   align-items: center;
   justify-content: space-between;
-    background-color: #f9fafb;
-    border: 1px solid #e2e5e9;
-    border-radius: 10px;
-    padding: 10px;
-    margin-top: 15px;
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
+  background-color: #f9fafb;
+  border: 1px solid #e2e5e9;
+  border-radius: 10px;
+  padding: 10px;
+  margin-top: 15px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
 }
 
 .shiftInfo p {
-  margin: 0px;
+  margin: 0;
 }
 
-.PickUpButton{
+/* Pickup buttons */
+.PickUpButton {
   display: block;
   margin: 12px 10px;
   padding: 9px 12px;
@@ -42,41 +27,81 @@
   cursor: pointer;
 }
 
-.PickUpButton:hover{
-    background-color: #2196F3; 
-    color: white;
+.PickUpButton:hover {
+  background-color: #2196F3;
+  color: white;
 }
 
+#pickupBtn:hover{
+  background-color: rgba(153, 198, 109, 1);
+  color: white;
+}
+
+/* Disabled pickup buttons */
+.PickUpButton:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.PickUpButton:disabled:hover {
+  background: #f1f1f1;
+  color: #111827;
+}
+
+#pickupBtnDiv{
+  display: flex;
+  flex-direction: row;
+}
+
+/* Shift requests */
 #shiftRequests {
-    padding: 20px;
+  padding: 20px;
 }
 
 .requestCard {
-    background-color: white;
-    border: 1px solid #ddd;
-    border-radius: 4px;
-    padding: 10px;
-    margin-bottom: 15px;
+  background-color: white;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  padding: 10px;
+  margin-bottom: 15px;
 }
 
 .requestCard p {
-    margin: 5px 0;
+  margin: 5px 0;
 }
 
-.approveButton {
-    background-color: green;
-    color: white;
-    padding: 8px 15px;
-    border: none;
-    border-radius: 5px;
+.approveButton, .denyButton {
+  background: #f1f1f1;
+  color: black;
+  padding: 8px 15px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.approveButton:hover{
+  background-color: rgba(153, 198, 109, 1);
+  color: white;
+}
+
+.denyButton:hover {
+  background-color: #9b59b6;
+  color: white;
+}
+
+#unassignmentBtn,
+#editDeleteShiftBtn{
+    border-radius: 8px;
+    padding: 9px 8px;
+    background: #f1f1f1;
+    border: 1px solid #ddd;
+    color: black;
     cursor: pointer;
 }
 
-.denyButton {
-    background-color: #dc3545;
+#unassignmentBtn:hover,
+#editDeleteShiftBtn:hover{
+    background-color: #2196F3;
     color: white;
-    padding: 8px 15px;
-    border: none;
-    border-radius: 5px;
-    cursor: pointer;
 }
+

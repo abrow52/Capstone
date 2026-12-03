@@ -1,10 +1,11 @@
-// Login JS
-import { db } from "./firebase.js";
+// Login
+
+import { db, auth } from "./firebase.js";
 import { collection, getDocs, getDoc, doc } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 // 1. Import Firebase Authentication SDK
-import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
+import { signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
 
-const auth = getAuth(); // Initialize Auth
+// Use the main Firebase Authentication instance
 const loginForm = document.getElementById("login");
 const error = document.getElementById("error");
 
@@ -47,32 +48,74 @@ loginForm.addEventListener("submit", async (event) => {
 
             // 2. Reconstruct the placeholder email generated in the migration
             const migratedEmail = user.Email || `user${user.UserID || userDoc.id}@capstone.local`;
-            
+
+            const possibleEmails = [...new Set([
+                contact.Email,
+                migratedEmail
+            ].filter(Boolean))];
+
             // 3. Reconstruct the padded password
-            let paddedPassword = password;
-            if (paddedPassword.length < 6) {
-                paddedPassword = paddedPassword.padEnd(6, "0"); // Matches "admin" -> "admin0"
+            const possiblePasswords = [password];
+
+            if (password.length < 6) {
+                possiblePasswords.push(password.padEnd(6, "0")); // Matches "admin" -> "admin0"
             }
 
-            try {
-                // 4. Authenticate securely using Firebase Authentication
-                const userCredential = await signInWithEmailAndPassword(auth, migratedEmail, paddedPassword);
-                const authenticatedUser = userCredential.user;
+            let userCredential = null;
+            let lastAuthError = null;
 
-                loggedIn = true;
-                error.style.display = "none";
+            // 4. Authenticate securely using Firebase Authentication
+            // Try both the new email and the old migrated email.
+            // Try the exact password first, then the old padded password if needed.
+            for (const authEmail of possibleEmails) {
+                for (const authPassword of possiblePasswords) {
+                    try {
+                        userCredential = await signInWithEmailAndPassword(
+                            auth,
+                            authEmail,
+                            authPassword
+                        );
 
-                sessionStorage.setItem("userID", userDocID);
-                sessionStorage.setItem("Name", user.Name);
-                sessionStorage.setItem("Title", user.Title);
-                sessionStorage.setItem("userUID", authenticatedUser.uid); // Save the secure UID
+                        break;
+                    } catch (authError) {
+                        lastAuthError = authError;
+                        console.warn(
+                            `Authentication failed for ${authEmail}:`,
+                            authError.code
+                        );
+                    }
+                }
 
-                window.location.href = "AssociateIndex.html";
-                return;
-                
-            } catch (authError) {
-                console.warn("Auth verification failed for this record:", authError.message);
+                if (userCredential) {
+                    break;
+                }
             }
+
+            if (!userCredential) {
+                console.warn("Auth verification failed for this record:", lastAuthError?.message);
+                continue;
+            }
+
+            const authenticatedUser = userCredential.user;
+
+            console.log("LOGIN SUCCESS:", {
+                enteredEmail: username,
+                userInfoDocumentID: userDocID,
+                userInfoName: user.Name,
+                firebaseAuthEmail: authenticatedUser.email,
+                firebaseAuthUID: authenticatedUser.uid
+            });
+
+            loggedIn = true;
+            error.style.display = "none";
+
+            sessionStorage.setItem("userID", userDocID);
+            sessionStorage.setItem("Name", user.Name);
+            sessionStorage.setItem("Title", user.Title);
+            sessionStorage.setItem("userUID", authenticatedUser.uid); // Save the secure UID
+
+            window.location.href = "AssociateIndex.html";
+            return;
         }
 
         if (!loggedIn) {

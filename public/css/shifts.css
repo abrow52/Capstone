@@ -1,3 +1,4 @@
+/* Shift information panel */
 .shiftInfo {
     display: flex;
     align-items: center;
@@ -11,13 +12,12 @@
     border-radius: 7px;
 }
 
-
 .shiftInfo p {
     margin: 4px 0;
     font-size: 14px;
 }
 
-
+/* Shift day selection */
 #shiftDays {
     display: flex;
     flex-direction: column;
@@ -40,7 +40,6 @@
     flex-direction: row;
     align-items: center;
     justify-content: flex-start;
-    /* gap: 20px; */
     margin: 0;
     cursor: pointer;
 }
@@ -49,25 +48,28 @@
     align-items: center;
     width: 15px;
     height: 15px;
-    margin: 0;
-    margin-right: 10px;
+    margin: 0 10px 0 0;
 }
 
-.shiftTimes, .shiftDates{
+/* Shift date and time fields */
+.shiftTimes,
+.shiftDates {
     display: flex;
     flex-direction: row;
     gap: 20px;
 }
 
-#startTime, #shiftStartDate{
+#startTime,
+#shiftStartDate {
     width: 15px;
 }
 
-#endTime, #shiftEndDate{
+#endTime,
+#shiftEndDate {
     width: 15px;
 }
 
-
+/* Available shifts for assignment */
 .available-shift {
     display: flex;
     flex-direction: column;
@@ -99,7 +101,7 @@
     font-size: 14px;
 }
 
-
+/* Shift pickup button variant */
 .PickUpButton {
     padding: 7px 12px;
     border: none;
@@ -109,6 +111,11 @@
     cursor: pointer;
 }
 
+.PickUpButton:hover {
+    background-color: #20536e;
+}
+
+/* Close shift information button */
 .close-info-btn {
     background: transparent;
     border: none;
@@ -136,11 +143,24 @@
     width: 100%;
 }
 
-.PickUpButton:hover {
-    background-color: #20536e;
+/* Auto-scheduler panel */
+#autoSchedulePanel {
+    border-top: none;
+    margin-top: -10px;
 }
 
-#autoSchedulePanel{
-    border-top:none;
-    margin-top: -10px;
+#unassignmentBtn,
+#editDeleteShiftBtn{
+    border-radius: 8px;
+    padding: 9px 8px;
+    background: #f1f1f1;
+    border: 1px solid #ddd;
+    color: black;
+    cursor: pointer;
+}
+
+#unassignmentBtn:hover,
+#editDeleteShiftBtn:hover{
+    background-color: #2196F3;
+    color: white;
 }

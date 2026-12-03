@@ -1,6 +1,7 @@
-.requests, .openShifts {
+/* Request and open-shift panels */
+.requests,
+.openShifts {
     width: 400px;
-    /* height: 400px; */
     height: auto;
     overflow-y: auto;
     margin: -5px auto 30px;
@@ -12,18 +13,19 @@
     box-shadow: 0 3px 12px rgba(0, 0, 0, 0.5);
 }
 
-.requests h5, .openShifts h5{
-    /* border-bottom: 1px solid rgb(64, 69, 70); */
+.requests h5,
+.openShifts h5 {
     padding-bottom: 10px;
     display: flex;
     flex-direction: row;
 }
 
-#reqCard{
+/* Request cards */
+#reqCard {
     border: none;
 }
 
-.requestCard{
+.requestCard {
     background-color: #f9fafb;
     border: 1px solid #e2e5e9;
     border-radius: 10px;
@@ -43,12 +45,65 @@
     margin: 4px 0;
 }
 
-.requestDetails{
+/* Request details */
+.requestDetails {
     height: auto;
     overflow-y: auto;
     max-height: 40vh;
+    margin-bottom: 15px;
 }
 
+.requestDetails summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    list-style: none;
+}
+
+.requestDetails summary::-webkit-details-marker {
+    display: none;
+}
+
+.dropdownArrow {
+    width: 8px;
+    height: 8px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+    transition: transform 0.3s ease-in-out;
+    margin-right: 5px;
+}
+
+.requestDetails[open] .dropdownArrow {
+    transform: rotate(225deg);
+}
+
+/* Main requests collapsible section */
+.mainRequestDetails > summary {
+    cursor: pointer;
+    list-style: none;
+}
+
+.mainRequestDetails summary:hover {
+    color: #666;
+}
+
+.mainRequestDetails > summary::-webkit-details-marker {
+    display: none;
+}
+
+.mainRequestDetails > summary::marker {
+    content: "";
+}
+
+.mainRequestDetails > summary h5 {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+}
+
+/* Assigned shifts and drop-shift choices */
 #myAssignedShifts {
     display: flex;
     flex-direction: column;
@@ -76,58 +131,7 @@
     flex-shrink: 0;
 }
 
-.requestDetails {
-    margin-bottom: 15px;
-}
-
-/* .requestDetails summary {
-    font-size: 24px;
-    font-weight: bold;
-    text-decoration: underline;
-    cursor: pointer;
-    padding: 10px 0;
-    list-style: none;
-}
-
-.requestDetails summary:hover {
-    color: #666;
-}
-
-.requestDetails > div {
-    padding-top: 10px;
-}
-
-.requestDetails summary::-webkit-details-marker {
-    display: none;
-} */
-
-.requestDetails summary {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    cursor: pointer;
-    list-style: none;
-}
-
-.requestDetails summary::-webkit-details-marker {
-    display: none;
-}
-
-.dropdownArrow {
-    width: 8px;
-    height: 8px;
-    border-right: 2px solid currentColor;
-    border-bottom: 2px solid currentColor;
-    transform: rotate(45deg);
-    transition: transform 0.3s ease-in-out;
-    margin-right: 5px;
-}
-
-/* Rotate the arrow when the dropdown is open */
-.requestDetails[open] .dropdownArrow {
-    transform: rotate(225deg);
-}
-
+/* Request form buttons */
 #reqFormBtn {
     display: flex;
     flex-wrap: wrap;
@@ -136,26 +140,30 @@
     margin-left: auto;
 }
 
-#reqFormBtn button, 
+#reqFormBtn button,
 #reqDropShiftForm button,
-#reqTimeOffForm button, 
-#createNewShiftBtn, 
-#exitShiftManagement, 
-#exitScheduleMode, 
-#saveScheduleBtn, 
+#reqTimeOffForm button,
+#createNewShiftBtn,
+#exitShiftManagement,
+#exitScheduleMode,
+#saveScheduleBtn,
 #showCompose,
 #GenerateButton,
 #generateScheduleBtn,
-#cancelPendingBtn, 
+#cancelPendingBtn,
 #startAutoScheduleBtn,
-/* #cancelAutoScheduleBtn, */
+#cancelAutoScheduleBtn,
 #postShiftButton,
 #editDeleteShiftBtn,
+#confirmDeleteShiftBtn,
+#assignBtn,
+#unassignmentBtn,
 .btn.btn-primary,
 .btn.btn-success.me-2,
 .btn.btn-secondary,
-.btn.btn-success
-.submit-btn, .cancel-btn {
+.btn.btn-success,
+.submit-btn,
+.cancel-btn {
     border-radius: 8px;
     padding: 9px 8px;
     background: #f1f1f1;
@@ -168,16 +176,7 @@
     margin-top: 15px;
 }
 
-#generationBtns{
-    margin-bottom: 10px;
-    margin-top: 5px;
-}
-
-#unassgnmentBtn{
-    margin-bottom: 5px;
-}
-
-#saveShifts{
+#saveShifts {
     border-radius: 8px;
     padding: 9px 8px;
     background: #f1f1f1;
@@ -186,33 +185,54 @@
     cursor: pointer;
 }
 
-#reqFormBtn button:hover, 
+/* Request form button hover states */
+#reqFormBtn button:hover,
 #reqDropShiftForm button:hover,
-#reqTimeOffForm button:hover, 
-#createNewShiftBtn:hover, 
-#exitShiftManagement:hover, 
+#reqTimeOffForm button:hover,
+#createNewShiftBtn:hover,
+#exitShiftManagement:hover,
 #exitScheduleMode:hover,
 #saveScheduleBtn:hover,
 #GenerateButton:hover,
 #showCompose:hover,
 #generateScheduleBtn:hover,
-#showCompose:hover,
-#generateScheduleBtn:hover, 
-#cancelPendingBtn:hover, 
+#cancelPendingBtn:hover,
 #startAutoScheduleBtn:hover,
 #cancelAutoScheduleBtn:hover,
 #postShiftButton:hover,
 #assignBtn:hover,
+#unassignmentBtn:hover,
+#editDeleteShiftBtn:hover,
 .btn.btn-primary:hover,
 .btn.btn-success.me-2:hover,
 .btn.btn-secondary:hover,
-.btn.btn-success:hover{
-    background-color: #2196F3; 
-    color: white; 
+.btn.btn-success:hover {
+    background-color: #2196F3;
+    color: white;
 }
 
-#reqTimeOffForm input, #openShiftsbtn input,
-#reqTimeOffForm select, #openShiftsbtn select {
+.btn.btn-success.me-2:hover,
+.btn.btn-secondary:hover,
+.btn.btn-success:hover,
+#saveScheduleBtn:hover,
+#saveShifts:hover{
+    background-color: rgba(153, 198, 109, 1);
+    color: white;
+}
+
+#cancelPendingBtn:hover,
+#closeShiftForm:hover,
+#confirmDeleteShiftBtn:hover{
+    background-color: #9b59b6;
+    color: white;
+}
+
+
+/* Time-off and open-shift form inputs */
+#reqTimeOffForm input,
+#openShiftsbtn input,
+#reqTimeOffForm select,
+#openShiftsbtn select {
     width: 100%;
     max-width: 300px;
     padding: 5px 8px;
@@ -226,13 +246,16 @@
     transition: border-color 0.2s, box-shadow 0.2s;
 }
 
-#reqTimeOffForm input:focus, #openShiftsbtn input:focus, 
-#reqTimeOffForm select:focus, #openShiftsbtn input:focus{
+#reqTimeOffForm input:focus,
+#openShiftsbtn input:focus,
+#reqTimeOffForm select:focus,
+#openShiftsbtn select:focus {
     border-color: #2196F3;
     box-shadow: 0 0 4px rgba(33, 150, 243, 0.3);
 }
 
-#reqTimeOffForm label, #openShiftsbtn label{
+#reqTimeOffForm label,
+#openShiftsbtn label {
     display: block;
     font-size: 14px;
     font-weight: 600;
@@ -241,54 +264,31 @@
     color: #444;
 }
 
-#reqTimeOffForm .row, #openShiftsbtn .row {
+#reqTimeOffForm .row,
+#openShiftsbtn .row {
     display: flex;
     gap: 15px;
     flex-wrap: wrap;
 }
 
-#reqTimeOffForm .row > div, #openShiftsbtn .row > div {
+#reqTimeOffForm .row > div,
+#openShiftsbtn .row > div {
     display: flex;
     flex-direction: column;
     flex: 1;
 }
 
-.calendarPeriodButtons {
-    display: flex;
-    flex-direction: row;
-    flex-wrap: nowrap;
-    align-items: center;
-    width: fit-content;
-    height: fit-content;
-    background: #f1f1f1;
-    border: 1px solid #ddd;
-    border-radius: 10px;
-    padding: 5px;
-    gap: 4px;
+/* Request generation buttons */
+#generationBtns {
+    margin-bottom: 10px;
+    margin-top: 5px;
 }
 
-.calendarPeriodButtons .period-btn {
-    display: inline-flex;
-    flex: 0 0 auto;
-    align-items: center;
-    justify-content: center;
-    white-space: nowrap;
-    margin: 0;
-    padding: 3px 8px;
-    border: none;
-    border-radius: 6px;
-    background: transparent;
-    color: #555;
-    font-size: 18px;
-    cursor: pointer;
-    box-shadow: none;
+#unassgnmentBtn {
+    margin-bottom: 5px;
 }
 
-.calendarPeriodButtons .period-btn.active {
-    background: #2196F3;
-    color: white;
-}
-
+/* Employee assignment toggle */
 #employeeAssignmentToggleContainer {
     display: flex;
     justify-content: flex-start;
@@ -305,96 +305,49 @@
     cursor: pointer;
 }
 
-/* Toggle container */
-.assignment-switch {
-    position: relative;
-    display: inline-block;
-    width: 38px;
-    height: 21px;
-}
-
-/* Hide default checkbox */
-.assignment-switch input {
-    opacity: 0;
-    width: 0;
-    height: 0;
-}
-
-/* Toggle background */
-.assignment-slider {
-    position: absolute;
-    cursor: pointer;
-    inset: 0;
-    background-color: #ccc;
-    border-radius: 20px;
-    transition: 0.3s;
-}
-
-/* Toggle circle */
-.assignment-slider:before {
-    content: "";
-    position: absolute;
-    height: 15px;
-    width: 15px;
-    left: 3px;
-    bottom: 3px;
-    background-color: white;
-    border-radius: 50%;
-    transition: 0.3s;
-}
-
-/* When checked */
-.assignment-switch input:checked + .assignment-slider {
-    background-color: #2196F3;
-}
-
-.assignment-switch input:checked + .assignment-slider:before {
-    transform: translateX(17px);
-}
-
-/* Keyboard focus */
-.assignment-switch input:focus-visible + .assignment-slider {
-    outline: 2px solid #2196F3;
-    outline-offset: 3px;
-}
-
-#leaveTypeSelect{
+/* Leave type and time-off form layout */
+#leaveTypeSelect {
     padding-bottom: 10px;
 }
 
-#option, #leaveTypeSelect{
+#option,
+#leaveTypeSelect {
     display: flex;
     flex-direction: column;
 }
 
-.timeOffTimes, .timeOffDates{
+.timeOffTimes,
+.timeOffDates {
     display: flex;
     flex-direction: row;
     gap: 5px;
     padding-bottom: 10px;
 }
 
-/* Main Requests collapsible section */
-.mainRequestDetails > summary {
+#unassignmentBtn,
+#editDeleteShiftBtn{
+    border-radius: 8px;
+    padding: 9px 8px;
+    background: #f1f1f1;
+    border: 1px solid #ddd;
+    color: black;
     cursor: pointer;
-    list-style: none;
 }
 
-.mainRequestDetails summary:hover {
-    color: #666;
+#unassignmentBtn:hover,
+#editDeleteShiftBtn:hover{
+    background-color: #2196F3;
+    color: white;
 }
 
-.mainRequestDetails > summary::-webkit-details-marker {
-    display: none;
+#submitDropShift:hover,
+#submitTOReq:hover {
+    background: rgba(153, 198, 109, 1) !important;
+    color: white !important;
 }
 
-.mainRequestDetails > summary::marker {
-    content: "";
-}
-
-/* Requests heading */
-.mainRequestDetails > summary h5 {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
+#cancelDropShift:hover,
+#cancelTimeOff:hover {
+    background: #9b59b6 !important;
+    color: white !important;
 }

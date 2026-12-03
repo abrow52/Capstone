@@ -1,10 +1,9 @@
 //editing, deleting, and creating shifts
 
 import { db } from "./firebase.js";
-
 import {collection, getDocs, getDoc, doc, writeBatch, runTransaction} from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
-
 import moment from "https://cdn.jsdelivr.net/npm/moment@2.30.1/+esm";
+import { weekdayOffsets } from "./utilities.js";
 
 let getAvailableShifts;
 let getSavedAssignments;
@@ -62,16 +61,6 @@ async function updateShiftAndCheckAssignments(shiftIDs, startTime, endTime, star
     const availabilityRecords = availabilitySnapshot.docs.map(
         availabilityDoc => availabilityDoc.data()
     );
-
-    const weekdayOffsets = {
-        Sunday: 0,
-        Monday: 1,
-        Tuesday: 2,
-        Wednesday: 3,
-        Thursday: 4,
-        Friday: 5,
-        Saturday: 6
-    };
 
     const newShiftStart = timeToMinutes(startTime);
     const newShiftEnd = timeToMinutes(endTime);
@@ -266,10 +255,6 @@ async function updateShiftAndCheckAssignments(shiftIDs, startTime, endTime, star
     let batch = writeBatch(db);
     let writeCount = 0;
 
-    console.log(
-        "Firestore shift documents being updated:",
-        shiftRefs.map(item => item.ref.path)
-    );
     for (const shift of shiftRefs) {
         if (writeCount >= 450) {
             await batch.commit();
@@ -382,16 +367,6 @@ async function createNumberedSingleShiftOccurrence(shiftID, selectedDate, startT
     const availabilityRecords = availabilitySnapshot.docs.map(
         availabilityDoc => availabilityDoc.data()
     );
-
-    const weekdayOffsets = {
-        Sunday: 0,
-        Monday: 1,
-        Tuesday: 2,
-        Wednesday: 3,
-        Thursday: 4,
-        Friday: 5,
-        Saturday: 6
-    };
 
     const scheduleChanges = [];
     const unassignedAssignments = [];
@@ -688,16 +663,6 @@ async function deleteShiftAndAssignments(shiftID, selectedDate, scope = "single"
         const scheduleSnapshot = await getDocs(
             collection(db, "schedule")
         );
-
-        const weekdayOffsets = {
-            Sunday: 0,
-            Monday: 1,
-            Tuesday: 2,
-            Wednesday: 3,
-            Thursday: 4,
-            Friday: 5,
-            Saturday: 6
-        };
 
         const scheduleChanges = new Map();
         const assignedEmployees = [];
@@ -1023,7 +988,7 @@ export async function handleShiftEditSubmit({startTime, endTime, startDate, endD
             excludedDates: shiftDoc.data().ExcludedDates || []
         }));
 
-        // update the shifts array in shifts.js
+        // update the shifts array in schedulingHub.js
         setAvailableShiftsCallback(updatedShifts);
 
         if (getShiftMode()) {
@@ -1166,6 +1131,7 @@ window.selectShiftForEditing = function(shiftEvent) {
             }
 
             deleteButton.textContent = "Confirm Delete";
+            deleteButton.id = "confirmDeleteShiftBtn";
             deleteOptionsShown = true;
             return;
         }
@@ -1174,8 +1140,6 @@ window.selectShiftForEditing = function(shiftEvent) {
         const scope = deleteScopeSelect
             ? deleteScopeSelect.value
             : "single";
-
-        console.log("Selected deletion scope:", scope);
 
         const deleted = await deleteShiftAndAssignments(
             shiftEvent.shiftID,

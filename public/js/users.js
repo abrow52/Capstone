@@ -1,7 +1,101 @@
+//adding and deleting users
 
-import { db } from "./firebase.js";
+import { db, secondaryAuth } from "./firebase.js";
+import {collection, doc, setDoc, getDocs, query, where, writeBatch} from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
+import {showForm, hideForm} from "./utilities.js";
+import {createUserWithEmailAndPassword, deleteUser} from "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
 
-import {collection, doc, getDocs, query, where, writeBatch} from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
+//adding users
+
+const addUserForm = document.getElementById("addUserForm");
+
+addUserForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const name = document.getElementById("newUserName").value.trim();
+    const password = document.getElementById("newUserPassword").value;
+    const title = document.getElementById("newTitle").value.trim();
+    const email = document.getElementById("newEmail").value.trim();
+
+    let authenticatedUser = null;
+
+    try {
+        if (!name || !password || !title || !email) {
+            alert("Please complete all fields.");
+            return;
+        }
+
+        // check is the user already exists
+        const snapshot = await getDocs(collection(db, "userInfo"));
+
+        const userExists = snapshot.docs.some(userDoc =>
+            userDoc.data().Name?.toLowerCase() === name.toLowerCase()
+        );
+
+        if (userExists) {
+            alert("User already exists.");
+            return;
+        }
+
+        // make the firebase auth account
+        const userCredential = await createUserWithEmailAndPassword(
+            secondaryAuth,
+            email,
+            password
+        );
+
+        authenticatedUser = userCredential.user;
+
+        // make employee doc
+        const userRef = doc(collection(db, "userInfo"));
+
+        await setDoc(userRef, {
+            Name: name,
+            Title: title,
+            UserID: userRef.id,
+            AuthUID: authenticatedUser.uid
+        });
+
+        // make employee contact doc
+        await setDoc(doc(collection(db, "EmployeeContact")), {
+            Email: email,
+            id: userRef
+        });
+
+        alert("User added successfully!");
+
+        addUserForm.reset();
+        hideForm("addUserForm");
+
+    } catch (error) {
+        console.error("Error adding user:", error);
+
+        if (authenticatedUser) {
+            try {
+                await deleteUser(authenticatedUser);
+            } catch (cleanupError) {
+                console.error("Could not remove Auth account:", cleanupError);
+            }
+        }
+
+        alert("Failed to add user: " + error.message);
+    }
+});
+
+// unhide add user form
+
+const addUserBtn = document.getElementById("addUserBtn");
+const cancelAddUserBtn = document.getElementById("cancelAddUserBtn");
+
+addUserBtn.addEventListener("click", () => {
+    showForm("addUserForm");
+});
+
+cancelAddUserBtn.addEventListener("click", () => {
+    hideForm("addUserForm");
+});
+
+//deleting users
 
 async function findEmployeeRecords(collectionName, fieldName, employeeId, employeeRef) {
 
@@ -191,9 +285,6 @@ export async function deleteEmployee(employeeId) {
 
             await batch.commit();
         }
-
-
-        console.log("Employee successfully deleted.");
 
         return {
             success: true,

@@ -1,10 +1,7 @@
 import {db} from "./firebase.js";
 import {collection, getDocs, getDoc } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
+import { formatShiftTime, timeToMinutes, weekdayOffsets } from "./utilities.js";
 
-
-const snapshot = await getDocs(collection(db, "userInfo"));
-
-const currentUserID = sessionStorage.getItem("userID");
 const currentUserName = sessionStorage.getItem("Name");
 const currentTitle = sessionStorage.getItem("Title");
 
@@ -38,7 +35,6 @@ if (currentUserName) {
     this.calendarPeriod = 'day';
     this.view = 'list';
     this.draw();
-    var current = document.querySelector('.today');
   }
 
   Calendar.prototype.draw = function(skipAnimation = false) {
@@ -282,6 +278,16 @@ if (currentUserName) {
     this.week.appendChild(outer);
   }
 
+  function handleShiftClick(event, shift) {
+    event.stopPropagation();
+
+    if (window.isScheduleMode && window.selectShiftForScheduling) {
+        window.selectShiftForScheduling(shift);
+    } else if (window.isShiftMode && window.selectShiftForEditing) {
+        window.selectShiftForEditing(shift);
+    }
+  }
+
   Calendar.prototype.drawEvents = function(day, element) {
     if ( this.calendarPeriod !== 'month' || day.month() === this.current.month()) {
       var todaysEvents = this.events.reduce(function(memo, ev) {
@@ -308,14 +314,8 @@ if (currentUserName) {
           evSpan.appendChild(colorSquare);
           evSpan.appendChild(eventName);
 
-          evSpan.addEventListener('click', function(event) {
-              event.stopPropagation();
-      
-              if (window.isScheduleMode && window.selectShiftForScheduling) {
-                  window.selectShiftForScheduling(ev);
-              } else if (window.isShiftMode && window.selectShiftForEditing) {
-                  window.selectShiftForEditing(ev);
-              }
+          evSpan.addEventListener("click", event => {
+              handleShiftClick(event, ev);
           });
       
           element.appendChild(evSpan);
@@ -392,14 +392,8 @@ if (currentUserName) {
           eventRow.dataset.shiftKey =
             `${ev.date.format("YYYY-MM-DD")}|${ev.shiftID}`;
 
-          eventRow.addEventListener("click", function(event) {
-            event.stopPropagation();
-
-            if (window.isScheduleMode && window.selectShiftForScheduling) {
-                window.selectShiftForScheduling(ev);
-            } else if (window.isShiftMode && window.selectShiftForEditing) {
-                window.selectShiftForEditing(ev);
-            }
+          eventRow.addEventListener("click", event => {
+            handleShiftClick(event, ev);
           });
 
           const colorSquare = createElement(
@@ -591,16 +585,6 @@ export async function loadCalendarEvents() {
 
   const snapshot = await getDocs(collection(db, "schedule"));
 
-  const weekdayOffsets = {
-      Sunday: 0,
-      Monday: 1,
-      Tuesday: 2,
-      Wednesday: 3,
-      Thursday: 4,
-      Friday: 5,
-      Saturday: 6
-  };
-
   //collect neccessary info
   const assignments = [];
   const shiftRefs = new Map();
@@ -705,8 +689,8 @@ export async function loadCalendarEvents() {
 
           data.push({
               eventName:
-                  `${formatTime(shiftTime.StartTime)} - ` +
-                  `${formatTime(shiftTime.EndTime)} - ${employeeName}`,
+                  `${formatShiftTime(shiftTime.StartTime)} - ` +
+                  `${formatShiftTime(shiftTime.EndTime)} - ${employeeName}`,
               calendar: "Work",
               color: "blue",
               date: assignment.date,
@@ -717,8 +701,8 @@ export async function loadCalendarEvents() {
       } else {
           data.push({
               eventName:
-                  `${formatTime(shiftTime.StartTime)} - ` +
-                  `${formatTime(shiftTime.EndTime)}`,
+                  `${formatShiftTime(shiftTime.StartTime)} - ` +
+                  `${formatShiftTime(shiftTime.EndTime)}`,
               calendar: "Work",
               color: "orange",
               date: assignment.date
@@ -736,25 +720,6 @@ export async function loadCalendarEvents() {
       window.scheduleCalendar = new Calendar("#calendar", data);
   }
 
-  // const periodSelector = document.getElementById(
-  //     "calendarPeriodView"
-  // );
-
-  // if (periodSelector && !periodSelector.dataset.listenerAdded) {
-  //     periodSelector.dataset.listenerAdded = "true";
-
-  //     periodSelector.addEventListener("change", function() {
-  //         const calendar = window.scheduleCalendar;
-
-  //         calendar.calendarPeriod = periodSelector.value;
-
-  //         if (calendar.onMonthChange) {
-  //             calendar.onMonthChange();
-  //         }
-
-  //         calendar.draw();
-  //     });
-  // }
   const periodButtons = document.querySelectorAll(".period-btn");
 
   periodButtons.forEach(button => {
@@ -780,23 +745,6 @@ export async function loadCalendarEvents() {
       });
   });
 
-  // const toggleButton = document.getElementById("calendarViewToggle");
-
-  // if (toggleButton && !toggleButton.dataset.listenerAdded) {
-  //     toggleButton.dataset.listenerAdded = "true";
-
-  //     toggleButton.addEventListener("change", function() {
-  //         window.scheduleCalendar.toggleView();
-
-  //         console.log("Toggle Button hit and function accessed")
-
-  //         // toggleButton.textContent =
-  //         //     window.scheduleCalendar.view === "list"
-  //         //         ? "Switch to Calendar View"
-  //         //         : "Switch to List View";
-  //     });
-  // }
-
   const toggleButton = document.getElementById("calendarViewToggle");
 
   if (toggleButton && !toggleButton.dataset.listenerAdded) {
@@ -816,79 +764,150 @@ export async function loadCalendarEvents() {
 
 //display open shifts
 export async function loadOpenShifts() {
-    const snapshot = await getDocs(collection(db, "OpenShifts"));
-    const container = document.getElementById("shiftList");
+  const currentUserID = sessionStorage.getItem("userID");
 
-    container.innerHTML = "";
+  const snapshot = await getDocs(collection(db, "OpenShifts"));
+  const scheduleSnapshot = await getDocs(collection(db, "schedule"));
 
-    for (const openShiftDoc of snapshot.docs) {
-        const openShift = openShiftDoc.data();
+  const container = document.getElementById("shiftList");
 
-        // Get the date stored in OpenShifts
-        const shiftDate = moment(openShift.Date, "MM/DD/YYYY");
+  if (!container) return;
 
-        // Get the referenced shift document
-        if (!openShift.shiftID) continue;
+  container.innerHTML = "";
 
-        const shiftDoc = await getDoc(openShift.shiftID);
-
-        if (!shiftDoc.exists()) continue;
-
-        const shiftDetails = shiftDoc.data();
-        const shiftTime = shiftDetails.ShiftTime;
-
-        if (!shiftTime) continue;
-
-        const shiftId = shiftDoc.id;
-
-        // Format the date and times
-        const formattedDate = shiftDate.format("MMMM D, YYYY");
-        const startTime = formatTime(shiftTime.StartTime);
-        const endTime = formatTime(shiftTime.EndTime);
-
-        // Display the open shift
-        container.innerHTML += `
-                  <div class = "shiftInfo">
-                    <div>
-                      <p>Date: ${formattedDate}</p>
-                      <p>Time: ${startTime} - ${endTime}</p>
-                    </div>
-                      <button class = "PickUpButton" type = "button"
-                      data-date="${openShift.Date}"
-                      data-start="${shiftTime.StartTime}"
-                      data-end="${shiftTime.EndTime}"
-                      data-open-shift-id="${openShiftDoc.id}"
-                      data-shift-id="${shiftId}">
-                      Pick Up </button>
-                  </div>
-        `;
-    }
-}
-
-export function formatTime(time) {
-  // Handle times stored as strings
-  if (typeof time === "string" && time.includes(":")) {
-
-      const [hours, minutes] = time.split(":").map(Number);
-      const period = hours >= 12 ? "PM" : "AM";
-      const displayHour = hours % 12 || 12;
-
-      return `${displayHour}:${String(minutes).padStart(2, "0")} ${period}`;
+  if (!currentUserID) {
+      console.error("Could not identify the logged-in employee.");
+      return;
   }
 
-  // Handle times stored as numbers.
-  //don't really need anymore but will keep just in case
-  if (typeof time === "number") {
-      const period = time >= 12 ? "PM" : "AM";
-      const displayHour = time % 12 || 12;
+  // get all the employee's shifts
+  const employeeShifts = [];
 
-      return `${displayHour}:00 ${period}`;
+  for (const scheduleDoc of scheduleSnapshot.docs) {
+      const scheduleData = scheduleDoc.data();
+      const weeklySchedule = scheduleData.schedule;
+
+      if (!weeklySchedule || !scheduleData.scheduleID) continue;
+
+      const weekStart = moment(
+          scheduleData.scheduleID,
+          "YYYY-MM-DD",
+          true
+      );
+
+      if (!weekStart.isValid()) continue;
+
+      for (const [day, offset] of Object.entries(weekdayOffsets)) {
+          const daySchedule = weeklySchedule[day];
+
+          if (!daySchedule) continue;
+
+          const shiftDate = weekStart.clone().add(offset, "days");
+
+          for (const shift of Object.values(daySchedule)) {
+
+              if (shift?.Associate?.path !== `userInfo/${currentUserID}` || !shift?.ShiftID) {
+                  continue;
+              }
+
+              const shiftDoc = await getDoc(shift.ShiftID);
+
+              if (!shiftDoc.exists()) continue;
+
+              const shiftTime = shiftDoc.data().ShiftTime;
+
+              if (!shiftTime) continue;
+
+              employeeShifts.push({
+                  date: shiftDate.format("YYYY-MM-DD"),
+                  start: timeToMinutes(shiftTime.StartTime),
+                  end: timeToMinutes(shiftTime.EndTime)
+              });
+          }
+      }
   }
 
-  console.warn("Unexpected shift time format:", time);
+  // compare shifts open shifts with assigned shifts
+  for (const openShiftDoc of snapshot.docs) {
+      const openShift = openShiftDoc.data();
 
-  return String(time);
+      if (!openShift.shiftID) continue;
+
+      const shiftDate = moment(
+          openShift.Date,
+          "MM/DD/YYYY",
+          true
+      );
+
+      if (!shiftDate.isValid()) continue;
+
+      const shiftDoc = await getDoc(openShift.shiftID);
+
+      if (!shiftDoc.exists()) continue;
+
+      const shiftDetails = shiftDoc.data();
+      const shiftTime = shiftDetails.ShiftTime;
+
+      if (!shiftTime) continue;
+
+      const openStart = timeToMinutes(shiftTime.StartTime);
+      const openEnd = timeToMinutes(shiftTime.EndTime);
+
+      if (!Number.isFinite(openStart) || !Number.isFinite(openEnd)) {
+          console.warn("Invalid open shift times:", openShiftDoc.id);
+          continue;
+      }
+
+      const openDate = shiftDate.format("YYYY-MM-DD");
+
+      // check for overlapping shifts
+      const hasOverlappingShift = employeeShifts.some(employeeShift => {
+          if (employeeShift.date !== openDate) {
+              return false;
+          }
+
+          return (openStart < employeeShift.end && openEnd > employeeShift.start);
+      });
+
+      const isManager = currentTitle === "Manager";
+
+      // hide overlapping shifts from employees, disable button for managers
+      if (hasOverlappingShift && !isManager) {
+          continue;
+      }
+
+      const shiftId = shiftDoc.id;
+
+      const formattedDate = shiftDate.format("MMMM D, YYYY");
+      const startTime = formatShiftTime(shiftTime.StartTime);
+      const endTime = formatShiftTime(shiftTime.EndTime);
+
+      // Display the open shift
+      container.innerHTML += `
+        <div class="shiftInfo">
+            <div>
+                <p>Date: ${formattedDate}</p>
+                <p>Time: ${startTime} - ${endTime}</p>
+            </div>
+            <button class="PickUpButton" type="button"
+                data-date="${openShift.Date}"
+                data-start="${shiftTime.StartTime}"
+                data-end="${shiftTime.EndTime}"
+                data-open-shift-id="${openShiftDoc.id}"
+                data-shift-id="${shiftId}"
+                ${isManager && hasOverlappingShift ? "disabled" : ""}
+                ${isManager && hasOverlappingShift
+                    ? 'title="You already have an overlapping shift."'
+                    : ""}>
+                ${isManager && hasOverlappingShift
+                    ? "Unavailable"
+                    : "Pick Up"}
+            </button>
+        </div>
+    `;
+  }
 }
+
 
 document.getElementById("logoutBtn").addEventListener("click", function() {
 

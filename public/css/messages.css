@@ -1,28 +1,28 @@
+/* Mailbox overlay */
 .mailbox-overlay {
   position: fixed;
   inset: 0;
   z-index: 2000;
   background: rgba(0, 0, 0, 0.45);
-
   display: flex;
   justify-content: center;
   align-items: center;
-
   padding: 20px;
 }
 
+/* Mailbox window */
 .mailbox-window {
   background: white;
   width: 100%;
   max-width: 650px;
   max-height: 85vh;
   overflow-y: auto;
-
   border-radius: 12px;
   padding: 25px;
   box-shadow: 0 5px 25px rgba(0, 0, 0, 0.25);
 }
 
+/* Mailbox header */
 .mailbox-header {
   display: flex;
   justify-content: space-between;
@@ -35,12 +35,14 @@
   background: none;
   font-size: 22px;
   cursor: pointer;
-  h2:hover{
-    text-decoration: underline;
-    cursor: pointer;
-  }
 }
 
+.mailbox-header h2:hover {
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Compose button */
 #showCompose {
   display: inline-block;
   visibility: visible;
@@ -52,14 +54,16 @@
   font-size: 16px;
 }
 
-h5{
-  padding-top: 20px;
-}
-
+/* Message list */
 #mail {
   margin-top: 15px;
   max-height: 50vh;
   overflow-y: auto;
+}
+
+.message-preview,
+.messageBox {
+  position: relative;
 }
 
 .message-preview {
@@ -83,6 +87,7 @@ h5{
   font-weight: bold;
 }
 
+/* Message details */
 #messageDetails {
   margin: 20px 0;
   padding: 15px;
@@ -96,6 +101,7 @@ h5{
   white-space: pre-wrap;
 }
 
+/* Compose and reply forms */
 #replyForm,
 #sendMessageForm {
   display: flex;
@@ -120,41 +126,30 @@ h5{
   border-radius: 5px;
 }
 
-@media (max-width: 600px) {
-  .mailbox-window {
-      max-height: 90vh;
-      padding: 15px;
-  }
-}
-
+/* Message action buttons */
 .open-button:hover {
-    text-decoration: underline;
-}
-
-.message-preview,
-.messageBox {
-    position: relative;
+  text-decoration: underline;
 }
 
 .deleteMessageBtn {
-    position: absolute;
-    top: 8px;
-    right: 8px;
-    background: transparent;
-    color: #dc3545;
-    border: none;
-    font-size: 24px;
-    font-weight: bold;
-    line-height: 1;
-    padding: 2px 6px;
-    cursor: pointer;
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: transparent;
+  color: black;
+  border: none;
+  font-size: 24px;
+  line-height: 1;
+  padding: 2px 6px;
+  cursor: pointer;
 }
 
 .deleteMessageBtn:hover {
-    color: #a71d2a;
-    transform: scale(1.15);
+  color: gray;
+  transform: scale(1.15);
 }
 
+/* Recipient selection */
 #employee-name {
   width: 100%;
   min-height: 120px;
@@ -164,10 +159,9 @@ h5{
   margin-bottom: 10px;
 }
 
-#recipientDiv{
+#recipientDiv {
   display: flex;
   flex-direction: column;
-  /* max-width: 100%; */
 }
 
 .recipient-dropdown {
@@ -179,7 +173,6 @@ h5{
 #recipientDropdownBtn {
   width: 100%;
   padding: 10px;
-  padding-top: none;
   background: white;
   border: 1px solid #ccc;
   border-radius: 6px;
@@ -199,7 +192,7 @@ h5{
   border-radius: 6px;
   z-index: 1000;
   padding: 8px;
-  box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
 }
 
 .recipient-option {
@@ -215,7 +208,6 @@ h5{
   box-sizing: border-box;
 }
 
-/* Individual employee checkboxes */
 .recipient-option input[type="checkbox"] {
   width: 16px !important;
   height: 16px;
@@ -225,14 +217,12 @@ h5{
   cursor: pointer;
 }
 
-/* Employee names */
 .recipient-option span {
   margin: 0;
   padding: 0;
   text-align: left;
 }
 
-/* Send to everyone checkbox */
 .sendAllLabel {
   display: flex;
   flex-direction: row;
@@ -240,7 +230,6 @@ h5{
   justify-content: flex-start;
   gap: 10px;
   width: 100%;
-  /* margin: 10px 0 15px; */
   padding: 0;
   text-align: left;
 }
@@ -251,4 +240,17 @@ h5{
   flex: 0 0 16px;
   margin: 0 !important;
   padding: 0;
+}
+
+/* Responsive mailbox */
+@media (max-width: 600px) {
+  .mailbox-window {
+      max-height: 90vh;
+      padding: 15px;
+  }
+}
+
+/* Mailbox heading */
+h5 {
+  padding-top: 20px;
 }

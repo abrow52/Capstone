@@ -1,0 +1,19 @@
+body {
+    height: 100vh;
+    background-image: linear-gradient(to bottom,rgba(255, 0, 0, 0), rgb(0, 217, 255), rgb(170, 99, 237));
+
+}
+
+#loginBtn {
+    border-radius: 8px;
+    padding: 9px 8px;
+    background: #f1f1f1;
+    border: 1px solid #ddd;
+    color: black;
+    cursor: pointer;
+}
+
+#loginBtn:hover {
+    background-color: #d0d0d0;
+    color: black;
+}
