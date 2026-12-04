@@ -5,8 +5,8 @@
 - View employee information
 
 # Acces Guide
-Navigate to capstone-project-15eaf.web.app
-##$ To login as an admin
+Navigate to: capstone-project-15eaf.web.app
+### To login as an admin
 - username: abrown@test.com
 - password: admin
 ### To login as an associate
