@@ -55,7 +55,7 @@
         </div>
         <!-- read message view -->
         <div id="readMessageView" style="display:none;">
-          <button type="button" id="backToInbox" class="btn btn-secondary">
+          <button type="button" id="backToInbox" class="btn">
             ← Back to Inbox
           </button>
           <div id="messageDetails"></div>
@@ -119,7 +119,7 @@
               <p>Loading your information...</p>
           </div>
           <!-- password changing -->
-          <div class="mb-3 col-3 hidden" id="changePassDiv">
+          <div class="mb-3 col-3 " id="changePassDiv" style="display: none;">
               <h3>Change Password</h3>
               <form id="changePasswordForm">
                   <label for="currentPassword">Current Password:</label>
@@ -130,8 +130,13 @@
   
                   <label for="confirmPassword">Confirm New Password:</label>
                   <input type="password" id="confirmPassword" required>
-                  <div>
-                    <button type="submit" class="submit-btn" id="updatePassword">Update Password</button> 
+                  <div id="passwordBtnDiv">
+                    <div>
+                      <button type="submit" class="submit-btn" id="updatePassword">Update Password</button> 
+                    </div>
+                    <div>
+                      <button type="button" id="cancelPasswordUpdate">Cancel</button> 
+                    </div>
                   </div>
               </form>
           </div>

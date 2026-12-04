@@ -283,6 +283,12 @@
     margin-bottom: 10px;
 }
 
+#passwordBtnDiv{
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+}
+
 /* Add employee form */
 #addUserForm {
     max-width: 500px;
@@ -333,12 +339,12 @@
     color: white;
 }
 
-#updatePassword{
+#updatePassword, #cancelPasswordUpdate, #cancelAvailChange{
+    border-radius: 8px;
+    padding: 9px 8px;
     background: #f1f1f1;
+    border: 1px solid #ddd;
     color: black;
-    padding: 8px 15px;
-    border: none;
-    border-radius: 5px;
     cursor: pointer;
 }
 
@@ -347,7 +353,10 @@
     color: white;
 }
 
-#cancelAvailabilityEdit:hover, #cancelAddUserBtn:hover{
+#cancelAvailabilityEdit:hover, 
+#cancelAddUserBtn:hover, 
+#cancelPasswordUpdate:hover,
+#cancelAvailChange:hover{
     background-color: #9b59b6;
     color: white;
 }
