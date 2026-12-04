@@ -325,7 +325,8 @@
 }
 
 #unassignmentBtn,
-#editDeleteShiftBtn{
+#editDeleteShiftBtn, 
+#backToInbox{
     border-radius: 8px;
     padding: 9px 8px;
     background: #f1f1f1;
@@ -350,4 +351,28 @@
 #cancelTimeOff:hover {
     background: #9b59b6 !important;
     color: white !important;
+}
+
+#backToInbox {
+    background-color: #f1f1f1 !important;
+    color: black !important;
+    border: 1px solid #ddd !important;
+    border-radius: 8px;
+    padding: 9px 8px;
+}
+
+#backToInbox:hover {
+    background-color: #2196F3 !important;
+    color: white !important;
+}
+
+#backToInbox.btn:hover,
+#backFromCompose.btn:hover {
+    background: #2196F3 !important;
+    background-color: #2196F3 !important;
+    color: white !important;
+    border-color: #2196F3 !important;
+    --bs-btn-hover-bg: #2196F3;
+    --bs-btn-hover-color: white;
+    --bs-btn-hover-border-color: #2196F3;
 }
