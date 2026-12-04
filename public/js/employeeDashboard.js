@@ -2,7 +2,7 @@
 
 import { db, auth } from "./firebase.js";
 import {collection, getDocs, getDoc, query, where, addDoc, updateDoc, deleteDoc, doc, Timestamp} from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
-import { formatShiftTime, weekdays, getMinimumRequestDate, isRequestDateValid } from "./utilities.js";
+import { formatShiftTime, weekdays, getMinimumRequestDate, isRequestDateValid, showForm, hideForm } from "./utilities.js";
 import { deleteEmployee } from "./users.js";
 import {EmailAuthProvider, reauthenticateWithCredential, updatePassword} from "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
 
@@ -393,12 +393,27 @@ if (changePasswordForm) {
                 alert("Unable to update password: " + error.message);
             }
         }
+
+        hideForm("changePassDiv");
     });
 }
 
+const changePassDiv = document.getElementById("changePassDiv");
+
+// Show or hide the password form
 editMyPassBtn.addEventListener("click", () => {
-    changePassDiv.classList.toggle('hidden');
+    if (changePassDiv.style.display === "none") {
+        showForm("changePassDiv");
+    } else {
+        hideForm("changePassDiv");
+    }
 });
+
+document.getElementById("cancelPasswordUpdate")
+    .addEventListener("click", () => {
+        changePasswordForm.reset();
+        hideForm("changePassDiv");
+    });
 
 function displayEmployeeAvailability(card, records = []) {
     const availabilitySection = document.createElement("details");
@@ -765,8 +780,9 @@ function displayAvailability() {
 
         const cancelButton = document.createElement("button");
         cancelButton.type = "button";
+        cancelButton.id = "cancelAvailChange";
         cancelButton.textContent = "Cancel Change";
-        cancelButton.className = "btn btn-danger btn-sm";
+        cancelButton.className = "btn btn-sm";
 
         cancelButton.addEventListener("click", () => {
             cancelFutureAvailability(record);
